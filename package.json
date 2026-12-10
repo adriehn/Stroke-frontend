@@ -17,6 +17,7 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@angular/service-worker": "22.3.0",
     "better-auth": "^1.7.29",
     "postcss": "^8.5.34",
     "rxjs": "~7.8.0",
@@ -28,6 +29,7 @@
     "@angular/compiler-cli": "^22.2.0",
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
+    "sharp": "^0.35.6",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
   }
