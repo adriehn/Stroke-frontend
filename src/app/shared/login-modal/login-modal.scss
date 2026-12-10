@@ -1,0 +1,352 @@
+
+:host {
+  display: block;
+}
+
+/* ==========================================
+   FONDO DEL MODAL
+========================================== */
+
+.login-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow-y: auto;
+  padding: 24px;
+
+  background: rgba(0, 0, 0, .62);
+
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+
+  animation: login-backdrop-in .2s ease;
+}
+
+/* ==========================================
+   CONTENEDOR
+========================================== */
+
+.login-modal {
+  position: relative;
+
+  width: 100%;
+  max-width: 440px;
+
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: 0;
+
+  background: var(--bg-card);
+  color: var(--text-main);
+
+  box-shadow: 0 18px 65px rgba(0, 0, 0, .2);
+
+  animation: login-modal-in .22s ease;
+}
+
+/* ==========================================
+   ENCABEZADO
+========================================== */
+
+.login-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 65px;
+  padding: 0 25px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.login-modal__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: var(--text-main);
+
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.login-modal__brand-mark {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+
+  background: var(--accent);
+  color: var(--accent-contrast);
+
+  font-size: 16px;
+}
+
+/* CERRAR */
+
+.login-modal__close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+
+  border: 1px solid transparent;
+  border-radius: 0;
+
+  background: transparent;
+  color: var(--text-muted);
+
+  cursor: pointer;
+
+  transition:
+    border-color .18s ease,
+    color .18s ease;
+}
+
+.login-modal__close:hover {
+  border-color: var(--border);
+  color: var(--accent);
+}
+
+.login-modal__close svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ==========================================
+   CONTENIDO PRINCIPAL
+========================================== */
+
+.login-modal__content {
+  padding: 38px 29px 32px;
+}
+
+.login-modal__eyebrow {
+  color: var(--accent);
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.login-modal__content h2 {
+  margin-top: 15px;
+
+  font-family: Georgia, serif;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+
+.login-modal__content h2 em {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.login-modal__description {
+  max-width: 340px;
+  margin-top: 15px;
+
+  color: var(--text-muted);
+
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* ==========================================
+   ERROR
+========================================== */
+
+.login-modal__error {
+  margin-top: 20px;
+  padding: 12px 13px;
+
+  border-left: 3px solid #c94b4b;
+
+  background: rgba(201, 75, 75, .09);
+  color: #c94b4b;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   GOOGLE
+========================================== */
+
+.login-modal__google {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 51px;
+
+  margin-top: 28px;
+  padding: 0 16px;
+
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+
+  background: var(--bg-card);
+  color: var(--text-main);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    border-color .18s ease,
+    background-color .18s ease,
+    opacity .18s ease;
+}
+
+.login-modal__google:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.login-modal__google:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+
+.login-modal__google-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.login-modal__google-arrow {
+  position: absolute;
+  right: 15px;
+
+  color: var(--accent);
+  font-size: 16px;
+
+  transition: transform .18s ease;
+}
+
+.login-modal__google:hover .login-modal__google-arrow {
+  transform: translateX(3px);
+}
+
+/* ==========================================
+   AVISO
+========================================== */
+
+.login-modal__notice {
+  margin-top: 17px;
+  color: var(--text-muted);
+
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ==========================================
+   PIE
+========================================== */
+
+.login-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 15px 25px;
+
+  border-top: 1px solid var(--border);
+
+  color: var(--text-muted);
+
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .11em;
+}
+
+/* ==========================================
+   ANIMACIONES
+========================================== */
+
+@keyframes login-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes login-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 480px) {
+  .login-modal-backdrop {
+    padding: 16px;
+  }
+
+  .login-modal__header {
+    min-height: 58px;
+    padding-inline: 19px;
+  }
+
+  .login-modal__content {
+    padding: 31px 21px 27px;
+  }
+
+  .login-modal__content h2 {
+    font-size: 32px;
+  }
+
+  .login-modal__footer {
+    padding-inline: 19px;
+  }
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+========================================== */
+
+.login-modal button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-modal-backdrop,
+  .login-modal {
+    animation: none;
+  }
+
+  .login-modal * {
+    transition: none;
+  }
+}

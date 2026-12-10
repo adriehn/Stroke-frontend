@@ -1,0 +1,209 @@
+<div class="notas">
+
+  <!-- ======================================
+       NAVEGACIÓN ENTRE CAPÍTULOS
+  ======================================= -->
+  <nav class="notas__tabs" aria-label="Capítulos">
+
+    @for (nota of notas(); track nota.id) {
+    <button type="button" (click)="notaActivaId.set(nota.id); mostrandoFormNuevo.set(false)"
+      [class.is-active]="notaActivaId() === nota.id && !mostrandoFormNuevo()"
+      [attr.aria-pressed]="notaActivaId() === nota.id && !mostrandoFormNuevo()" class="notas__tab">
+      {{ etiquetaTab(nota) }}
+    </button>
+    }
+
+    <button type="button" (click)="abrirFormNuevo()" [class.is-active]="mostrandoFormNuevo()"
+      class="notas__tab notas__tab--new">
+      <span>+</span>
+      Agregar capítulo
+    </button>
+
+  </nav>
+
+
+  <!-- ======================================
+       NUEVO CAPÍTULO
+  ======================================= -->
+  @if (mostrandoFormNuevo()) {
+
+  <section class="notas__new-form">
+
+    <div class="notas__section-heading">
+      <span>CREACIÓN / NUEVA ANOTACIÓN</span>
+      <h2>Nuevo capítulo.</h2>
+    </div>
+
+    <div class="notas__new-fields">
+
+      <div class="notas__field">
+        <label for="nuevo-cap-num">
+          Número de capítulo
+        </label>
+
+        <input id="nuevo-cap-num" type="number" min="0" [value]="nuevoNumero() ?? ''" (input)="onNuevoNumero($event)" />
+      </div>
+
+      <div class="notas__field">
+        <label for="nuevo-cap-titulo">
+          Nombre del capítulo
+          <span>OPCIONAL</span>
+        </label>
+
+        <input id="nuevo-cap-titulo" type="text" [value]="nuevoTitulo()" (input)="onNuevoTitulo($event)"
+          placeholder="Ej: El niño que vivió" />
+      </div>
+
+    </div>
+
+    <div class="notas__form-actions">
+
+      <button type="button" (click)="mostrandoFormNuevo.set(false)" class="notas__cancel">
+        Cancelar
+      </button>
+
+      <button type="button" [disabled]="creando()" (click)="crearCapitulo()" class="notas__create">
+        {{ creando() ? 'Creando...' : 'Crear capítulo' }}
+        <span>→</span>
+      </button>
+
+    </div>
+
+  </section>
+
+  }
+
+
+  <!-- ======================================
+       CARGANDO
+  ======================================= -->
+  @else if (cargando()) {
+
+  <div class="notas__loading">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+
+  }
+
+
+  <!-- ======================================
+       SIN NOTAS
+  ======================================= -->
+  @else if (notas().length === 0 && !mostrandoFormNuevo()) {
+
+  <section class="notas__empty">
+
+    <span class="notas__empty-icon">✎</span>
+
+    <h2>Tu primera anotación.</h2>
+
+    <p>
+      Todavía no cargaste anotaciones en este libro.
+      Creá tu primer capítulo para empezar a guardar
+      tus ideas, reflexiones y citas.
+    </p>
+
+    <button type="button" (click)="abrirFormNuevo()" class="notas__create">
+      + Agregar nota de capítulo
+    </button>
+
+  </section>
+
+  }
+
+
+  <!-- ======================================
+       EDITOR DEL CAPÍTULO
+  ======================================= -->
+  @else if (notaActiva(); as nota) {
+
+  <section class="notas__editor">
+
+    <!-- CABECERA DEL EDITOR -->
+    <header class="notas__editor-header">
+
+      <div class="notas__editor-title">
+
+        <span class="notas__editor-eyebrow">
+          ANOTACIONES / {{ etiquetaTab(nota) }}
+        </span>
+
+        <input type="text" [value]="nota.titulo_capitulo ?? ''" (input)="actualizarCampo('titulo_capitulo', $event)"
+          placeholder="Título del capítulo..." aria-label="Título del capítulo" class="notas__title-input" />
+
+      </div>
+
+      <!-- ESTADO DE GUARDADO Y ELIMINACIÓN -->
+      <div class="notas__editor-actions">
+
+        @if (estadoGuardado() === 'guardando') {
+        <span class="notas__save-status is-saving">
+          Guardando...
+        </span>
+        } @else if (estadoGuardado() === 'guardado') {
+        <span class="notas__save-status is-saved">
+          Guardado ✓
+        </span>
+        } @else if (estadoGuardado() === 'error') {
+        <span class="notas__save-status is-error">
+          Error al guardar
+        </span>
+        }
+
+        <button type="button" (click)="eliminarCapitulo(nota.id)" class="notas__delete">
+          Borrar capítulo
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- CONTENIDO -->
+    <div class="notas__editor-body">
+
+      <!-- ANOTACIONES -->
+      <div class="notas__field">
+
+        <div class="notas__label-row">
+          <label for="nota-contenido">
+            Tus anotaciones
+          </label>
+          <span>IDEAS / REFLEXIONES / TEORÍAS</span>
+        </div>
+
+        <textarea id="nota-contenido" rows="8" [value]="nota.contenido" (input)="actualizarCampo('contenido', $event)"
+          placeholder="Escribí tus ideas, teorías o apuntes de este capítulo. Se guarda automáticamente..."></textarea>
+      </div>
+
+
+      <!-- CITA -->
+      <div class="notas__field">
+
+        <div class="notas__label-row">
+          <label for="nota-cita">
+            Cita destacada
+          </label>
+          <span>OPCIONAL</span>
+        </div>
+
+        <input id="nota-cita" type="text" [value]="nota.cita_textual ?? ''"
+          (input)="actualizarCampo('cita_textual', $event)" placeholder="«Alguna frase que quieras recordar...»"
+          class="notas__quote-input" />
+      </div>
+
+    </div>
+
+    <footer class="notas__editor-footer">
+      <span>
+        Tus anotaciones se guardan automáticamente al salir del campo.
+      </span>
+    </footer>
+
+  </section>
+
+  }
+
+</div>

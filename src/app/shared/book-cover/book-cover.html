@@ -1,0 +1,53 @@
+
+@if (mostrarImagen() && srcFinal(); as src) {
+
+  <!-- PORTADA REAL -->
+  <img
+    [src]="src"
+    [alt]="'Portada de ' + titulo()"
+    loading="lazy"
+    (load)="onImageLoad($event)"
+    (error)="onImageError()"
+    class="book-cover__image"
+  />
+
+} @else {
+
+  <!-- PORTADA GENERADA -->
+  <div
+    class="book-cover__fallback"
+    [class.book-cover__fallback--compact]="compacto()"
+    [style.background]="paleta().background"
+    [style.color]="paleta().text"
+    [style.border-left-color]="paleta().border"
+  >
+
+    @if (compacto()) {
+
+      <span class="book-cover__title book-cover__title--compact">
+        {{ titulo() }}
+      </span>
+
+    } @else {
+
+      <div class="book-cover__main">
+
+        <span class="book-cover__ornament"></span>
+
+        <p class="book-cover__title">
+          {{ titulo() }}
+        </p>
+
+      </div>
+
+      @if (autores().length > 0) {
+        <p class="book-cover__author">
+          {{ autores()[0] }}
+        </p>
+      }
+
+    }
+
+  </div>
+
+}

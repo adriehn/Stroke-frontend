@@ -1,0 +1,118 @@
+/* ==========================================
+   CONTENEDOR DE TOASTS
+========================================== */
+
+.toast-stack {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 1200;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: min(calc(100vw - 32px), 340px);
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   TARJETA DE NOTIFICACIÓN
+========================================== */
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-main);
+
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+  pointer-events: auto;
+
+  animation: toast-in .18s ease;
+}
+
+.toast__indicator {
+  width: 3px;
+  align-self: stretch;
+  flex-shrink: 0;
+  background: var(--text-muted);
+}
+
+.toast--exito .toast__indicator {
+  background: var(--accent);
+}
+
+.toast--error .toast__indicator {
+  background: #b65c52;
+}
+
+.toast__message {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.toast__close {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  place-items: center;
+
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+
+  transition: color .18s ease;
+}
+
+.toast__close:hover {
+  color: var(--accent);
+}
+
+
+/* ==========================================
+   ANIMACIONES
+========================================== */
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ==========================================
+   RESPONSIVE: MÓVIL
+========================================== */
+
+@media (max-width: 640px) {
+  .toast-stack {
+    right: 16px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

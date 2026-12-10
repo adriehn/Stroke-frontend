@@ -1,0 +1,20 @@
+<div class="app-shell">
+
+  <!-- NAVEGACIÓN SUPERIOR -->
+  <app-navbar (abrirLogin)="mostrarLogin.set(true)" />
+
+  <!-- CONTENIDO DE LAS RUTAS -->
+  <main class="app-main" id="main-content">
+    <router-outlet />
+  </main>
+
+  <!-- NAVEGACIÓN MÓVIL -->
+  <app-bottom-nav (abrirLogin)="mostrarLogin.set(true)" />
+
+  <!-- MODAL DE AUTENTICACIÓN -->
+  @if (mostrarLogin()) {
+  <app-login-modal (cerrar)="mostrarLogin.set(false)" />
+  }
+  <!-- NOTIFICACIONES TOAST -->
+  <app-toast />
+</div>

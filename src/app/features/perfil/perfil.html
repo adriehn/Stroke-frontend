@@ -1,0 +1,212 @@
+
+<section class="perfil-c">
+
+  <!-- ENCABEZADO -->
+  <header class="c-header">
+    <div class="c-header-top">
+      <span>STROKE</span>
+      <span>ESPACIO PERSONAL</span>
+    </div>
+
+    <h1>Tu espacio.<br /><em>Tus lecturas.</em></h1>
+
+    <p>
+      Una biblioteca a tu medida. Configurá tus datos, tus intereses
+      y el entorno en el que disfrutás leer.
+    </p>
+  </header>
+
+  @if (cargando()) {
+
+    <!-- CARGANDO -->
+    <div class="c-loading">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+
+  } @else {
+
+    <div class="c-content">
+
+      <!-- 01. DATOS PERSONALES -->
+      <section class="c-section">
+
+        <div class="c-section-aside">
+          <span>01</span>
+          <h2>Identidad</h2>
+          <p>Tu información personal.</p>
+        </div>
+
+        <div class="c-section-main">
+
+          <div class="c-field">
+            <label for="c-nombre">¿Cómo te llamás?</label>
+
+            <input
+              id="c-nombre"
+              type="text"
+              [value]="nombre()"
+              (input)="onNombre($event)"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="c-field">
+            <label for="c-fecha">
+              Fecha de nacimiento
+              <small>OPCIONAL</small>
+            </label>
+
+            <input
+              id="c-fecha"
+              type="date"
+              [value]="fechaNacimiento()"
+              (input)="onFechaNacimiento($event)"
+            />
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 02. GÉNEROS FAVORITOS -->
+      <section class="c-section">
+
+        <div class="c-section-aside">
+          <span>02</span>
+          <h2>Intereses</h2>
+          <p>Las historias que te atraen.</p>
+        </div>
+
+        <div class="c-section-main">
+
+          <p class="c-explanation">
+            Seleccioná todos los géneros que disfrutes.
+            Podés modificar esta selección cuando quieras.
+          </p>
+
+          <div class="c-genres">
+            @for (gen of generosPreset; track gen) {
+              <button
+                type="button"
+                [class.is-active]="categorias().includes(gen)"
+                [attr.aria-pressed]="categorias().includes(gen)"
+                (click)="toggleGenero(gen)"
+              >
+                {{ gen }}
+                <span>
+                  {{ categorias().includes(gen) ? '−' : '+' }}
+                </span>
+              </button>
+            }
+          </div>
+
+          <!-- AGREGAR GÉNERO -->
+          <div class="c-custom">
+
+            <input
+              type="text"
+              [value]="nuevoGenero()"
+              (input)="onNuevoGenero($event)"
+              (keydown.enter)="agregarGeneroCustom()"
+              placeholder="También podés agregar tus propios géneros..."
+              aria-label="Nuevo género"
+            />
+
+            <button
+              type="button"
+              (click)="agregarGeneroCustom()"
+            >
+              Incorporar
+            </button>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 03. APARIENCIA -->
+      <section class="c-section">
+
+        <div class="c-section-aside">
+          <span>03</span>
+          <h2>Ambiente</h2>
+          <p>La estética de tu biblioteca.</p>
+        </div>
+
+        <div class="c-section-main">
+
+          <p class="c-explanation">
+            Elegí una atmósfera visual para acompañar tus lecturas.
+          </p>
+
+          <div class="c-themes">
+
+            @for (t of temas; track t.id) {
+              <button
+                type="button"
+                class="c-theme"
+                [class.is-active]="temaSeleccionado() === t.id"
+                [attr.aria-pressed]="temaSeleccionado() === t.id"
+                (click)="seleccionarTema(t.id)"
+              >
+
+                <!-- MUESTRA DE COLORES DIVIDIDA -->
+                <span class="c-theme-preview" aria-hidden="true">
+
+                  <span
+                    class="c-theme-color-base"
+                    [style.background-color]="t.bgPreview"
+                  ></span>
+
+                  <span
+                    class="c-theme-color-accent"
+                    [style.background-color]="t.accentPreview"
+                  ></span>
+
+                </span>
+
+                <!-- INFORMACIÓN DEL TEMA -->
+                <span class="c-theme-info">
+                  <strong>{{ t.nombre }}</strong>
+                  <small>{{ t.descripcion }}</small>
+                </span>
+
+                <!-- TEMA SELECCIONADO -->
+                @if (temaSeleccionado() === t.id) {
+                  <span class="c-theme-selected">✓</span>
+                }
+
+              </button>
+            }
+
+          </div>
+        </div>
+      </section>
+
+      <!-- GUARDAR -->
+      <footer class="c-footer">
+
+        <p aria-live="polite">
+          @if (mensaje()) {
+            {{ mensaje() }}
+          } @else {
+            Tu espacio, tus preferencias.
+          }
+        </p>
+
+        <button
+          type="button"
+          [disabled]="guardando()"
+          (click)="guardarPerfil()"
+        >
+          {{ guardando() ? 'Guardando...' : 'Guardar preferencias' }}
+          <span>↗</span>
+        </button>
+
+      </footer>
+
+    </div>
+  }
+
+</section>

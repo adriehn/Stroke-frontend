@@ -1,0 +1,330 @@
+<div class="book-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-libro-titulo"
+  (click)="cerrar.emit()">
+  <div class="book-modal" (click)="$event.stopPropagation()">
+
+    <!-- ======================================
+         ENCABEZADO DEL LIBRO
+    ======================================= -->
+    <header class="book-modal__header">
+
+      <div class="book-modal__cover">
+        <app-book-cover [titulo]="libro().titulo" [autores]="libro().autores" [urlPortada]="libro().url_portada"
+          [compacto]="true" />
+      </div>
+
+      <div class="book-modal__book-info">
+
+        <span class="book-modal__eyebrow">
+          REGISTRO DE LECTURA
+        </span>
+
+        <h2 id="modal-libro-titulo">
+          {{ libro().titulo }}
+        </h2>
+
+
+
+        <p class="book-modal__author">
+          {{ libro().autores.join(', ') }}
+        </p>
+
+
+
+        <div class="book-modal__meta">
+          <span class="book-modal__genre">
+            {{ generos() }}
+          </span>
+
+          @if (libro().cantidad_paginas) {
+          <span class="book-modal__meta-sep" aria-hidden="true">·</span>
+          <span class="book-modal__pages">
+            {{ libro().cantidad_paginas }} páginas
+          </span>
+          }
+        </div>
+
+      </div>
+
+      <button type="button" (click)="cerrar.emit()" aria-label="Cerrar" class="book-modal__close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+
+    </header>
+
+
+    <!-- ======================================
+         SINOPSIS
+    ======================================= -->
+    @if (cargandoSinopsis()) {
+
+    <div class="book-modal__synopsis-loading">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+
+    } @else if (sinopsisLimpia(); as sinopsis) {
+
+    <section class="book-modal__synopsis">
+
+      @if (sinopsisEnIngles()) {
+      <span class="book-modal__language">
+        SINOPSIS ORIGINAL · EN
+      </span>
+      }
+
+      <p class="book-modal__synopsis-text" [class.book-modal__synopsis-text--clamped]="!sinopsisExpandida()"
+        [class.book-modal__synopsis-text--expanded]="sinopsisExpandida()">
+        {{ sinopsis }}
+      </p>
+
+      @if (esSinopsisLarga()) {
+      <button type="button" (click)="sinopsisExpandida.set(!sinopsisExpandida())" class="book-modal__expand">
+        {{ sinopsisExpandida() ? 'Ver menos' : 'Leer sinopsis completa' }}
+      </button>
+      }
+
+    </section>
+
+    } @else {
+
+    <p class="book-modal__no-synopsis">
+      Este libro no tiene sinopsis disponible.
+    </p>
+
+    }
+
+
+    <!-- ======================================
+         SELECCIÓN DE ESTADO
+    ======================================= -->
+    <section class="book-modal__status-section">
+
+      <div class="book-modal__section-heading">
+        <h3>¿Cuál es tu situación con este libro?</h3>
+      </div>
+
+      <div class="book-modal__status-options">
+
+        <button type="button" [disabled]="guardando()" [class.is-selected]="estadoSeleccionado() === 'leido'"
+          [attr.aria-pressed]="estadoSeleccionado() === 'leido'" (click)="elegirEstado('leido')"
+          class="book-modal__status-option">
+          <span class="book-modal__status-number">01</span>
+          <span>Ya lo leí</span>
+          <span class="book-modal__status-check">✓</span>
+        </button>
+
+        <button type="button" [disabled]="guardando()" [class.is-selected]="estadoSeleccionado() === 'leyendo'"
+          [attr.aria-pressed]="estadoSeleccionado() === 'leyendo'" (click)="elegirEstado('leyendo')"
+          class="book-modal__status-option">
+          <span class="book-modal__status-number">02</span>
+          <span>Estoy por empezarlo</span>
+          <span class="book-modal__status-check">✓</span>
+        </button>
+
+        <button type="button" [disabled]="guardando()" [class.is-selected]="estadoSeleccionado() === 'quiero_leer'"
+          [attr.aria-pressed]="estadoSeleccionado() === 'quiero_leer'" (click)="elegirEstado('quiero_leer')"
+          class="book-modal__status-option">
+          <span class="book-modal__status-number">03</span>
+          <span>Quiero leer</span>
+          <span class="book-modal__status-check">✓</span>
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ERROR -->
+    @if (error()) {
+    <p class="book-modal__error" role="alert">
+      {{ error() }}
+    </p>
+    }
+
+
+    <!-- ======================================
+         ESTADO: LEYENDO
+    ======================================= -->
+    @if (estadoSeleccionado() === 'leyendo') {
+
+    <section class="book-modal__form-section">
+
+      <div class="book-modal__section-heading">
+        <span>02 / SEGUIMIENTO</span>
+        <h3>Comenzá tu recorrido.</h3>
+      </div>
+
+      <div class="book-modal__field">
+        <label for="fecha-inicio-leyendo">
+          Fecha de inicio
+          <span>OPCIONAL</span>
+        </label>
+
+        <input id="fecha-inicio-leyendo" type="date" [value]="fechaInicio()" (input)="onFechaInicio($event)" />
+      </div>
+
+      <div class="book-modal__fields-grid book-modal__fields-grid--spaced">
+        <div class="book-modal__field">
+          <label for="paginas-totales-leyendo">
+            Páginas de tu edición
+            <span>OPCIONAL</span>
+          </label>
+          <input id="paginas-totales-leyendo" type="number" min="1" inputmode="numeric" [value]="paginasTotales() ?? ''"
+            (input)="onPaginasTotales($event)" placeholder="Ej: 352" />
+        </div>
+
+        <div class="book-modal__field">
+          <label for="pagina-actual-leyendo">
+            Página actual
+            <span>OPCIONAL</span>
+          </label>
+          <input id="pagina-actual-leyendo" type="number" min="0" [max]="paginasTotales() ?? null" inputmode="numeric"
+            [value]="paginaActual() ?? ''" (input)="onPaginaActual($event)" placeholder="Ej: 40" />
+        </div>
+      </div>
+
+      <button type="button" [disabled]="guardando()" (click)="guardar()" class="book-modal__save">
+        {{ guardando() ? 'Guardando...' : 'Guardar en Leyendo' }}
+        <span>→</span>
+      </button>
+
+    </section>
+
+    }
+
+    <!-- ======================================
+         ESTADO: LEÍDO
+    ======================================= -->
+    @if (estadoSeleccionado() === 'leido') {
+
+    <section class="book-modal__form-section">
+
+      <div class="book-modal__section-heading">
+        <span>02 / TU EXPERIENCIA</span>
+        <h3>Registrá tu lectura.</h3>
+      </div>
+
+
+      <!-- PROGRESO DE PASOS MÓVIL -->
+      <div class="book-modal__mobile-progress">
+
+        <div class="book-modal__progress-label">
+          <span>Paso {{ pasoMobile() }} de 3</span>
+
+          <div class="book-modal__progress-track">
+            <span [class.is-complete]="pasoMobile() >= 1"></span>
+            <span [class.is-complete]="pasoMobile() >= 2"></span>
+            <span [class.is-complete]="pasoMobile() >= 3"></span>
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- FORMULARIOS -->
+      <div class="book-modal__steps">
+
+        <!-- PASO 1: FECHAS -->
+        <div class="book-modal__step" [class.book-modal__step--hidden]="pasoMobile() !== 1">
+
+          <div class="book-modal__fields-grid">
+
+            <div class="book-modal__field">
+              <label for="fecha-inicio-leido">
+                Fecha de inicio
+                <span>OPCIONAL</span>
+              </label>
+
+              <input id="fecha-inicio-leido" type="date" [value]="fechaInicio()" (input)="onFechaInicio($event)" />
+            </div>
+
+         <div class="book-modal__field">
+              <label for="fecha-fin-leido">
+                Fecha de finalización
+                <span>OPCIONAL</span>
+              </label>
+
+              <input id="fecha-fin-leido" type="date" [min]="fechaInicio() || null" [value]="fechaFin()"
+                (input)="onFechaFin($event)" />
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- PASO 2: PUNTUACIÓN -->
+        <div class="book-modal__step" [class.book-modal__step--hidden]="pasoMobile() !== 2">
+
+          <div class="book-modal__field">
+            <label>
+              ¿Qué puntuación le das?
+              <span>OPCIONAL</span>
+            </label>
+
+            <app-star-rating-slider [(puntaje)]="puntaje" />
+          </div>
+
+        </div>
+
+
+        <!-- PASO 3: RESEÑA -->
+        <div class="book-modal__step" [class.book-modal__step--hidden]="pasoMobile() !== 3">
+
+          <div class="book-modal__field">
+            <label for="resena-leido">
+              Tu reseña
+              <span>OPCIONAL</span>
+            </label>
+
+            <textarea id="resena-leido" rows="4" [value]="resena()" (input)="onResena($event)"
+              placeholder="¿Qué te dejó este libro? ¿Qué recordás de su lectura?"></textarea>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- NAVEGACIÓN MÓVIL -->
+      <div class="book-modal__mobile-actions">
+
+        @if (pasoMobile() > 1) {
+        <button type="button" (click)="pasoAnterior()" class="book-modal__back">
+          ← Atrás
+        </button>
+        } @else {
+        <span></span>
+        }
+
+        @if (pasoMobile() < 3) { <button type="button" (click)="siguientePaso()" class="book-modal__next">
+          Siguiente →
+          </button>
+
+          } @else {
+
+          <button type="button" [disabled]="guardando()" (click)="guardar()" class="book-modal__next">
+            {{ guardando() ? 'Guardando...' : 'Guardar libro' }}
+          </button>
+
+          }
+
+      </div>
+
+
+      <!-- GUARDAR EN ESCRITORIO -->
+      <button type="button" [disabled]="guardando()" (click)="guardar()"
+        class="book-modal__save book-modal__save--desktop">
+        {{ guardando() ? 'Guardando...' : 'Guardar en Leídos' }}
+        <span>→</span>
+      </button>
+
+    </section>
+
+    }
+
+  </div>
+</div>

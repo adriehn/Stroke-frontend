@@ -1,0 +1,280 @@
+
+/* ==========================================
+   STROKE — SISTEMA VISUAL GLOBAL
+========================================== */
+
+
+/* ==========================================
+   01. TEMAS
+========================================== */
+
+/* MARFIL EDITORIAL — Predeterminado */
+:root,
+[data-tema="editorial"] {
+  color-scheme: light;
+
+  --bg-app: #f2f1ed;
+  --bg-card: #ffffff;
+  --bg-soft: #f8f7f3;
+
+  --text-main: #202522;
+  --text-muted: #68716b;
+
+  --accent: #703b3d;
+  --accent-contrast: #ffffff;
+
+  --border: #d9d8d1;
+  --border-strong: #b8b9b1;
+
+  --input-bg: #fbfbf9;
+  --surface-hover: #f0efea;
+
+  --pattern: none;
+}
+
+/* NOCHE CLÁSICA */
+[data-tema="magia"] {
+  color-scheme: dark;
+
+  --bg-app: #111820;
+  --bg-card: #19232c;
+  --bg-soft: #202c36;
+
+  --text-main: #edf0eb;
+  --text-muted: #aab4b7;
+
+  --accent: #c3a66b;
+  --accent-contrast: #121820;
+
+  --border: #35414a;
+  --border-strong: #53616a;
+
+  --input-bg: #141e27;
+  --surface-hover: #24313b;
+
+  --pattern: none;
+}
+
+/* MALVA */
+[data-tema="romance"] {
+  color-scheme: light;
+
+  --bg-app: #f4eef0;
+  --bg-card: #fffafb;
+  --bg-soft: #f8f0f2;
+
+  --text-main: #35272e;
+  --text-muted: #77656e;
+
+  --accent: #89566a;
+  --accent-contrast: #ffffff;
+
+  --border: #e2d5db;
+  --border-strong: #c8b5bf;
+
+  --input-bg: #fcf8fa;
+  --surface-hover: #f0e6eb;
+
+  --pattern: none;
+}
+
+/* CARBÓN */
+[data-tema="terror"] {
+  color-scheme: dark;
+
+  --bg-app: #18191a;
+  --bg-card: #222425;
+  --bg-soft: #2b2d2e;
+
+  --text-main: #f0efeb;
+  --text-muted: #a5a7a3;
+
+  --accent: #a54b45;
+  --accent-contrast: #ffffff;
+
+  --border: #3c3f3e;
+  --border-strong: #5b5e5b;
+
+  --input-bg: #1c1e1f;
+  --surface-hover: #2d302f;
+
+  --pattern: none;
+}
+
+/* AZUL TINTA */
+[data-tema="suspenso"] {
+  color-scheme: light;
+
+  --bg-app: #edf1f5;
+  --bg-card: #f9fbfd;
+  --bg-soft: #e9eef4;
+
+  --text-main: #202c39;
+  --text-muted: #647284;
+
+  --accent: #365b80;
+  --accent-contrast: #ffffff;
+
+  --border: #d2dbe5;
+  --border-strong: #aebbc9;
+
+  --input-bg: #f7f9fc;
+  --surface-hover: #e2eaf2;
+
+  --pattern: none;
+}
+
+/* SEPIA */
+[data-tema="pergamino"] {
+  color-scheme: light;
+
+  --bg-app: #eee5d4;
+  --bg-card: #f8f2e7;
+  --bg-soft: #f1e8d8;
+
+  --text-main: #2d251d;
+  --text-muted: #77685a;
+
+  --accent: #79502f;
+  --accent-contrast: #ffffff;
+
+  --border: #ded0bb;
+  --border-strong: #c4b194;
+
+  --input-bg: #fbf6eb;
+  --surface-hover: #e9ddc9;
+
+  --pattern: none;
+}
+
+/* OLIVA */
+[data-tema="ensayo"] {
+  color-scheme: light;
+
+  --bg-app: #eff1eb;
+  --bg-card: #fafbf7;
+  --bg-soft: #e9ede3;
+
+  --text-main: #252c23;
+  --text-muted: #697365;
+
+  --accent: #536343;
+  --accent-contrast: #ffffff;
+
+  --border: #d6dccf;
+  --border-strong: #b6c0ad;
+
+  --input-bg: #f6f8f1;
+  --surface-hover: #e5eadf;
+
+  --pattern: none;
+}
+
+
+/* ==========================================
+   02. RESET GLOBAL
+========================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+
+  margin: 0;
+
+  background-color: var(--bg-app);
+  background-image: var(--pattern);
+  background-repeat: repeat;
+
+  color: var(--text-main);
+
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+
+/* ==========================================
+   03. ELEMENTOS GENERALES
+========================================== */
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+
+/* ==========================================
+   04. ACCESIBILIDAD
+========================================== */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+
+
+
+
+/* ==========================================
+   05. REDUCCIÓN DE MOVIMIENTO
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,344 @@
+<main class="home">
+
+  <!-- ======================================
+       ENCABEZADO Y BUSCADOR
+  ======================================= -->
+  <header class="home__hero">
+
+    <div class="home__hero-kicker">
+      <span class="home__hero-line"></span>
+      <span>STROKE / BIBLIOTECA PERSONAL</span>
+      <span class="home__hero-line"></span>
+    </div>
+
+    <h1 class="home__title">
+      Tu bitácora personal
+      <em>de lectura.</em>
+    </h1>
+
+    <p class="home__description">
+      Buscá cualquier libro, registrá tus lecturas y guardá tus
+      notas capítulo por capítulo.
+    </p>
+
+    <!-- BUSCADOR -->
+    <div class="home__search" role="search">
+
+      <span class="home__search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7.5" />
+          <path d="m16.5 16.5 4 4" />
+        </svg>
+      </span>
+
+      <input type="search" [value]="termino()" (input)="onInputBusqueda($event)" placeholder="Título, autor o ISBN..."
+        aria-label="Buscar libros" class="home__search-input" />
+
+      @if (termino()) {
+      <button type="button" (click)="limpiarBusqueda()" aria-label="Limpiar búsqueda" class="home__search-clear">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      }
+
+    </div>
+
+    <span class="home__search-hint">
+      EXPLORÁ POR TÍTULO, AUTOR O ISBN
+    </span>
+
+  </header>
+
+
+  <!-- ======================================
+       RESULTADOS DE BÚSQUEDA
+  ======================================= -->
+  @if (busquedaActiva()) {
+
+  <section class="home__section home__results">
+
+    <header class="home__section-header">
+      <div>
+        <span class="home__eyebrow">EXPLORACIÓN / RESULTADOS</span>
+
+        <h2 class="home__section-title">
+          Resultados de búsqueda
+        </h2>
+
+        <p class="home__section-description">
+          "{{ termino().trim() }}"
+        </p>
+      </div>
+
+      @if (buscando()) {
+      <span class="home__loading-label">
+        Buscando...
+      </span>
+      }
+    </header>
+
+    <!-- CARGANDO RESULTADOS -->
+    @if (buscando() && resultados().length === 0) {
+
+    <div class="home__book-grid">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+      <div class="home__skeleton">
+        <div class="home__skeleton-cover"></div>
+        <div class="home__skeleton-line"></div>
+        <div class="home__skeleton-line home__skeleton-line--short"></div>
+      </div>
+      }
+    </div>
+    } @else if (errorBusqueda(); as mensajeError) {
+
+    <!-- ERROR DE BÚSQUEDA -->
+    <div class="home__empty" role="alert">
+      <span class="home__empty-icon">!</span>
+
+      <h3>Error de conexión.</h3>
+
+      <p>{{ mensajeError }}</p>
+
+      <button type="button" (click)="reintentarBusqueda()" class="home__retry">
+        Reintentar
+        <span>↻</span>
+      </button>
+    </div>
+    } @else if (!buscando() && resultados().length === 0) {
+
+    <!-- SIN RESULTADOS -->
+    <div class="home__empty">
+      <span class="home__empty-icon">⌕</span>
+
+      <h3>No encontramos ese libro.</h3>
+
+      <p>
+        Probá con otro título, autor o ISBN para encontrar lo que buscás.
+      </p>
+    </div>
+
+    } @else {
+
+    <!-- LIBROS ENCONTRADOS -->
+    <div class="home__book-grid">
+
+      @for (libro of resultados(); track libro.google_book_id) {
+
+      <button type="button" (click)="seleccionarLibro(libro)" class="home__book-card">
+
+        <div class="home__book-cover">
+
+          <app-book-cover [titulo]="libro.titulo" [autores]="libro.autores" [urlPortada]="libro.url_portada" />
+
+          @if (libro.registro_usuario; as reg) {
+          <span class="home__book-status">
+            {{ etiquetaEstado(reg) }}
+          </span>
+          }
+
+        </div>
+
+        <div class="home__book-info">
+
+          <h3 class="home__book-title">
+            {{ libro.titulo }}
+          </h3>
+
+          <p class="home__book-author">
+            {{ libro.autores.join(', ') }}
+          </p>
+
+        </div>
+
+      </button>
+
+      }
+
+    </div>
+
+    <!-- CARGANDO MÁS RESULTADOS -->
+    @if (cargandoMas()) {
+    <div class="home__book-grid home__book-grid--more" aria-label="Cargando más resultados">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+      <div class="home__skeleton">
+        <div class="home__skeleton-cover"></div>
+        <div class="home__skeleton-line"></div>
+        <div class="home__skeleton-line home__skeleton-line--short"></div>
+      </div>
+      }
+    </div>
+    }
+
+    <!-- SENTINELA DE SCROLL INFINITO -->
+    @if (hayMasResultados()) {
+    <div #sentinela class="home__sentinel" aria-hidden="true"></div>
+    } @else {
+    <p class="home__end-results">
+      Llegaste al final de los resultados.
+    </p>
+    }
+
+    }
+
+  </section>
+
+  } @else {
+
+  <!-- ======================================
+       SUGERENCIAS PERSONALIZADAS
+  ======================================= -->
+  <section class="home__section home__suggestions">
+
+    <header class="home__section-header">
+
+      <div>
+        <span class="home__eyebrow">DESCUBRIMIENTO / SELECCIÓN PERSONAL</span>
+
+        <h2 class="home__section-title">
+          Tu próxima lectura.
+        </h2>
+
+
+        <div class="home__genres">
+          <p class="home__section-description">
+            Basado en tus intereses:
+          </p>
+          @for (genero of generosSugeridos(); track genero) {
+          <button type="button" class="home__genre" [class.home__genre--active]="generoActivo() === genero"
+            [attr.aria-pressed]="generoActivo() === genero" (click)="seleccionarGenero(genero)">
+            {{ genero }}
+          </button>
+          }
+        </div>
+
+
+      </div>
+
+      <button type="button" [disabled]="cargandoSugerencias()" [attr.aria-busy]="cargandoSugerencias()"
+        (click)="cargarSugerencias()" class="home__refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M20 7v5h-5" />
+          <path d="M4 17v-5h5" />
+          <path d="M5.6 9A7 7 0 0 1 18 6.5L20 12" />
+          <path d="M4 12l2 5.5A7 7 0 0 0 18.4 15" />
+        </svg>
+
+        <span>
+          {{ cargandoSugerencias() ? 'Cargando...' : 'Actualizar' }}
+        </span>
+      </button>
+
+    </header>
+
+
+    <!-- CARGANDO SUGERENCIAS -->
+    @if (cargandoSugerencias() && sugerencias().length === 0) {
+
+    <div class="home__book-grid">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+      <div class="home__skeleton">
+        <div class="home__skeleton-cover"></div>
+        <div class="home__skeleton-line"></div>
+        <div class="home__skeleton-line home__skeleton-line--short"></div>
+      </div>
+      }
+    </div>
+    } @else if (errorSugerencias(); as mensajeError) {
+
+    <!-- ERROR DE SUGERENCIAS -->
+    <div class="home__empty" role="alert">
+      <span class="home__empty-icon">!</span>
+
+      <h3>Error de conexión.</h3>
+
+      <p>{{ mensajeError }}</p>
+
+      <button type="button" (click)="cargarSugerencias()" class="home__retry">
+        Reintentar
+        <span>↻</span>
+      </button>
+    </div>
+
+    } @else if (sugerencias().length === 0) {
+
+    <!-- SIN SUGERENCIAS -->
+    <div class="home__empty">
+      <span class="home__empty-icon">✳</span>
+
+      <h3>Por ahora no hay sugerencias.</h3>
+
+      <p>
+        Podés volver a intentarlo para descubrir nuevos libros.
+      </p>
+    </div>
+
+    } @else {
+
+    <!-- LIBROS SUGERIDOS -->
+    <div class="home__book-grid">
+
+      @for (libro of sugerencias(); track libro.google_book_id) {
+
+      <button type="button" (click)="seleccionarLibro(libro)" class="home__book-card">
+
+        <div class="home__book-cover">
+
+          <app-book-cover [titulo]="libro.titulo" [autores]="libro.autores" [urlPortada]="libro.url_portada" />
+
+          @if (libro.registro_usuario; as reg) {
+          <span class="home__book-status">
+            {{ etiquetaEstado(reg) }}
+          </span>
+          }
+
+        </div>
+
+        <div class="home__book-info">
+
+          <h3 class="home__book-title">
+            {{ libro.titulo }}
+          </h3>
+
+          <p class="home__book-author">
+            {{ libro.autores.join(', ') }}
+          </p>
+
+        </div>
+
+      </button>
+
+      }
+
+    </div>
+
+    }
+
+  </section>
+
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="home__footer">
+    <span>STROKE</span>
+    <span>UNA HISTORIA A LA VEZ.</span>
+  </footer>
+  }
+</main>
+
+
+<!-- ======================================
+     MODAL PARA AGREGAR LIBROS
+======================================= -->
+@if (libroParaAgregar(); as libro) {
+<app-book-action-modal [libro]="libro" (cerrar)="libroParaAgregar.set(null)" (guardado)="onLibroGuardado($event)" />
+}
+
+
+<!-- ======================================
+     MODAL DE LOGIN
+======================================= -->
+@if (mostrarLogin()) {
+<app-login-modal (cerrar)="mostrarLogin.set(false)" />
+}

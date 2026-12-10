@@ -1,0 +1,866 @@
+:host {
+    display: block;
+}
+
+/* ==========================================
+   FONDO Y CONTENEDOR DEL MODAL
+========================================== */
+
+.book-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    padding-top: 20px;
+
+    background: rgba(0, 0, 0, .62);
+
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+.book-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 580px;
+    max-height: 92vh;
+    max-height: 92dvh;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    padding: 23px 22px 28px;
+
+    border: 1px solid var(--border);
+    border-bottom: 0;
+
+    background: var(--bg-card);
+    color: var(--text-main);
+
+    box-shadow: 0 -12px 45px rgba(0, 0, 0, .16);
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ==========================================
+   ENCABEZADO DEL LIBRO
+========================================== */
+
+.book-modal__header {
+    position: relative;
+
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--border);
+}
+
+.book-modal__cover {
+    width: 70px;
+    height: 105px;
+    flex-shrink: 0;
+    overflow: hidden;
+
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+
+    box-shadow: 2px 3px 8px rgba(0, 0, 0, .13);
+}
+
+.book-modal__cover app-book-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.book-modal__book-info {
+    flex: 1;
+    min-width: 0;
+    padding-top: 3px;
+    padding-right: 22px;
+}
+
+.book-modal__eyebrow {
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .14em;
+}
+
+.book-modal__book-info h2 {
+    margin-top: 7px;
+
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.025em;
+
+    overflow-wrap: anywhere;
+}
+
+.book-modal__author {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+.book-modal__close {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    place-items: center;
+
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    border: 1px solid var(--border);
+    border-radius: 0;
+
+    background: transparent;
+    color: var(--text-muted);
+
+    cursor: pointer;
+
+    transition:
+        color .18s ease,
+        border-color .18s ease;
+}
+
+.book-modal__close:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.book-modal__close svg {
+    width: 16px;
+    height: 16px;
+}
+
+
+/* ==========================================
+   SINOPSIS
+========================================== */
+
+.book-modal__synopsis,
+.book-modal__synopsis-loading {
+    margin-top: 18px;
+    padding: 15px 16px;
+
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+}
+
+.book-modal__synopsis-text {
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.book-modal__synopsis-text--clamped {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+}
+
+.book-modal__language {
+    display: inline-block;
+    margin-bottom: 9px;
+
+    color: var(--text-muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .11em;
+}
+
+.book-modal__expand {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.book-modal__expand:hover {
+    text-decoration: underline;
+}
+
+.book-modal__no-synopsis {
+    margin-top: 18px;
+    color: var(--text-muted);
+    font-family: Georgia, serif;
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* CARGA DE SINOPSIS */
+
+.book-modal__synopsis-loading {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.book-modal__synopsis-loading div {
+    height: 9px;
+    background: var(--border);
+    animation: book-modal-pulse 1.5s ease-in-out infinite;
+}
+
+.book-modal__synopsis-loading div:nth-child(2) {
+    width: 91%;
+}
+
+.book-modal__synopsis-loading div:nth-child(3) {
+    width: 68%;
+}
+
+/* SINOPSIS EXPANDIDA CON SCROLL INTERNO */
+
+.book-modal__synopsis-text--expanded {
+    display: block;
+
+    max-height: 150px;
+    overflow-y: auto;
+
+    padding-right: 9px;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+}
+
+.book-modal__synopsis-text--expanded::-webkit-scrollbar {
+    width: 4px;
+}
+
+.book-modal__synopsis-text--expanded::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+}
+
+.book-modal__synopsis-text--expanded::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+@keyframes book-modal-pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .4;
+    }
+}
+
+
+/* ==========================================
+   ENCABEZADOS DE SECCIÓN
+========================================== */
+
+.book-modal__status-section,
+.book-modal__form-section {
+    margin-top: 23px;
+}
+
+.book-modal__section-heading {
+    margin-bottom: 13px;
+}
+
+.book-modal__section-heading>span {
+    color: var(--accent);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .14em;
+}
+
+.book-modal__section-heading h3 {
+    margin-top: 5px;
+    color: var(--text-main);
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+}
+
+
+/* ==========================================
+   SELECTOR DE ESTADO
+========================================== */
+
+.book-modal__status-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.book-modal__status-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    position: relative;
+
+    min-width: 0;
+    min-height: 78px;
+    padding: 11px;
+
+    border: 1px solid var(--border);
+    border-radius: 0;
+
+    background: transparent;
+    color: var(--text-main);
+
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        border-color .18s ease,
+        background-color .18s ease,
+        color .18s ease;
+}
+
+.book-modal__status-option:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.book-modal__status-option.is-selected {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+}
+
+.book-modal__status-number {
+    color: var(--text-muted);
+    font-family: Georgia, serif;
+    font-size: 11px;
+    font-style: italic;
+}
+
+.book-modal__status-option.is-selected .book-modal__status-number {
+    color: var(--accent);
+}
+
+.book-modal__status-check {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+
+    color: var(--accent);
+    font-size: 13px;
+
+    opacity: 0;
+}
+
+.book-modal__status-option.is-selected .book-modal__status-check {
+    opacity: 1;
+}
+
+.book-modal__status-option:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+
+/* ==========================================
+   ERRORES
+========================================== */
+
+.book-modal__error {
+    margin-top: 15px;
+    padding: 11px 13px;
+
+    border-left: 3px solid #c94b4b;
+
+    background: rgba(201, 75, 75, .09);
+    color: #cb5555;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   FORMULARIOS
+========================================== */
+
+.book-modal__form-section {
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.book-modal__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.book-modal__field label {
+    color: var(--text-main);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.book-modal__field label span {
+    margin-left: 5px;
+    color: var(--text-muted);
+    font-size: 9px;
+    font-weight: 400;
+}
+
+.book-modal__field input,
+.book-modal__field textarea {
+    width: 100%;
+    min-width: 0;
+
+    border: 1px solid var(--border);
+    border-radius: 0;
+
+    outline: none;
+
+    background: var(--input-bg);
+    color: var(--text-main);
+
+    font-family: inherit;
+    font-size: 12px;
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+.book-modal__field input {
+    min-height: 42px;
+    padding: 9px 11px;
+}
+
+.book-modal__field textarea {
+    min-height: 105px;
+    padding: 11px;
+    resize: vertical;
+    line-height: 1.65;
+}
+
+.book-modal__field input::placeholder,
+.book-modal__field textarea::placeholder {
+    color: var(--text-muted);
+    opacity: .7;
+}
+
+.book-modal__field input:focus,
+.book-modal__field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+
+/* ==========================================
+   GRUPO DE FECHAS
+========================================== */
+
+.book-modal__fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+/* ==========================================
+   ESPACIADO EXTRA EN GRILLA DE CAMPOS
+========================================== */
+
+.book-modal__fields-grid--spaced {
+    margin-top: 15px;
+}
+
+/* ==========================================
+   PASOS MÓVILES
+========================================== */
+
+.book-modal__mobile-progress {
+    display: none;
+}
+
+.book-modal__progress-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 17px;
+
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.book-modal__progress-track {
+    display: flex;
+    gap: 5px;
+}
+
+.book-modal__progress-track span {
+    display: block;
+    width: 27px;
+    height: 3px;
+    background: var(--border);
+}
+
+.book-modal__progress-track span.is-complete {
+    background: var(--accent);
+}
+
+.book-modal__steps {
+    min-width: 0;
+}
+
+.book-modal__step {
+    display: block;
+}
+
+.book-modal__step--hidden {
+    display: none;
+}
+
+
+/* ==========================================
+   BOTONES DE ACCIÓN
+========================================== */
+
+.book-modal__save {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    width: 100%;
+    min-height: 45px;
+    margin-top: 19px;
+    padding: 0 16px;
+
+    border: 1px solid var(--accent);
+    border-radius: 0;
+
+    background: var(--accent);
+    color: var(--accent-contrast);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: opacity .18s ease;
+}
+
+.book-modal__save:hover:not(:disabled) {
+    opacity: .85;
+}
+
+.book-modal__save:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.book-modal__save span {
+    font-size: 16px;
+}
+
+/* NAVEGACIÓN MÓVIL */
+
+.book-modal__mobile-actions {
+    display: none;
+}
+
+.book-modal__back,
+.book-modal__next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 43px;
+    padding: 0 17px;
+
+    border: 1px solid var(--border);
+    border-radius: 0;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.book-modal__back {
+    background: transparent;
+    color: var(--text-main);
+}
+
+.book-modal__back:hover {
+    border-color: var(--accent);
+}
+
+.book-modal__next {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.book-modal__next:hover:not(:disabled) {
+    opacity: .85;
+}
+
+.book-modal__next:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   RESPONSIVE: ESCRITORIO
+========================================== */
+
+@media (min-width: 768px) {
+    .book-modal-backdrop {
+        align-items: center;
+        padding: 24px;
+    }
+
+    .book-modal {
+        max-height: min(92vh, 850px);
+        padding: 26px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .book-modal__mobile-actions,
+    .book-modal__mobile-progress {
+        display: none;
+    }
+
+    /*
+    En escritorio los tres pasos del formulario
+    permanecen visibles simultáneamente.
+  */
+
+    .book-modal__step,
+    .book-modal__step--hidden {
+        display: block;
+    }
+
+    .book-modal__step+.book-modal__step {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+    }
+
+    .book-modal__save--desktop {
+        display: flex;
+    }
+
+    /* SELECTOR DE ESTADO EN ESCRITORIO */
+
+    .book-modal__status-option {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+
+        min-height: 52px;
+        padding: 0 34px 0 14px;
+    }
+
+    .book-modal__status-number {
+        display: none;
+    }
+
+    .book-modal__status-check {
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+    }
+}
+
+/* ==========================================
+   METADATOS DEL LIBRO (GÉNERO Y PÁGINAS)
+========================================== */
+
+.book-modal__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.book-modal__genre {
+    padding: 2px 6px;
+
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-main);
+
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.book-modal__meta-sep {
+    opacity: .55;
+}
+
+.book-modal__pages {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+
+/* ==========================================
+   RESPONSIVE: MÓVIL
+========================================== */
+
+@media (max-width: 767px) {
+    .book-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .book-modal {
+        width: 100%;
+        max-width: 600px;
+        max-height: 92vh;
+        max-height: 92dvh;
+
+        padding:
+            22px 19px calc(22px + env(safe-area-inset-bottom));
+
+        border-right: 0;
+        border-bottom: 0;
+        border-left: 0;
+    }
+
+    .book-modal__header {
+        gap: 13px;
+        padding-bottom: 17px;
+    }
+
+    .book-modal__cover {
+        width: 61px;
+        height: 92px;
+    }
+
+    .book-modal__book-info h2 {
+        font-size: 18px;
+    }
+
+    .book-modal__synopsis,
+    .book-modal__synopsis-loading {
+        margin-top: 14px;
+        padding: 12px;
+    }
+
+    .book-modal__status-section,
+    .book-modal__form-section {
+        margin-top: 19px;
+    }
+
+    .book-modal__status-options {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .book-modal__status-option {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+
+        min-height: 48px;
+        padding: 0 12px;
+    }
+
+    .book-modal__status-check {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .book-modal__fields-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .book-modal__mobile-progress {
+        display: block;
+        margin-bottom: 15px;
+    }
+
+    /*
+    En móvil solamente aparece el paso seleccionado.
+  */
+
+    .book-modal__step--hidden {
+        display: none;
+    }
+
+    .book-modal__mobile-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--border);
+    }
+
+    .book-modal__save--desktop {
+        display: none;
+    }
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD
+========================================== */
+
+.book-modal button:focus-visible,
+.book-modal input:focus-visible,
+.book-modal textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-modal__synopsis-loading div {
+        animation: none;
+    }
+
+    .book-modal * {
+        transition: none;
+    }
+}

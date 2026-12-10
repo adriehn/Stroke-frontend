@@ -1,0 +1,111 @@
+
+<div class="rating">
+
+  <!-- ESTRELLAS Y PUNTUACIÓN -->
+  <div class="rating__header">
+
+    <div
+      class="rating__stars"
+      [attr.aria-label]="'Puntaje: ' + (puntaje() ?? 'sin definir')"
+      role="img"
+    >
+
+      @for (pct of porcentajesEstrellas(); track $index) {
+        <span class="rating__star">
+
+          <!-- ESTRELLA VACÍA -->
+          <svg
+            class="rating__star-outline"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+
+          <!-- RELLENO PARCIAL -->
+          <span
+            class="rating__star-fill"
+            [style.width.%]="pct"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+          </span>
+
+        </span>
+      }
+
+    </div>
+
+    <!-- VALOR NUMÉRICO -->
+    <div class="rating__score">
+
+      @if (puntaje() !== null) {
+
+        <div class="rating__score-value">
+          {{ puntaje() }}<span>/100</span>
+        </div>
+
+        <div class="rating__score-detail">
+          {{ estrellasEquivalentes() }} estrellas
+        </div>
+
+      } @else {
+
+        <div class="rating__empty">
+          Sin puntuar
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- CONTROL DE PUNTUACIÓN -->
+  <div class="rating__slider-container">
+
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      [value]="valorSlider()"
+      [style.--slider-progress]="valorSlider() + '%'"
+      (input)="onSliderInput($event)"
+      [attr.aria-valuetext]="puntaje() !== null ? puntaje() + ' de 100' : 'Sin puntuar'"
+      aria-label="Puntaje de 0 a 100"
+      class="rating__slider"
+    />
+
+  </div>
+
+
+  <!-- ESCALA Y ACCIONES -->
+  <div class="rating__footer">
+
+    <div class="rating__scale">
+      <span>0</span>
+      <span>50</span>
+      <span>100</span>
+    </div>
+
+    @if (puntaje() !== null) {
+      <button
+        type="button"
+        (click)="limpiarPuntaje()"
+        class="rating__clear"
+      >
+        Quitar puntaje
+      </button>
+    }
+
+  </div>
+
+</div>

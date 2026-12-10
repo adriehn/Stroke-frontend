@@ -1,0 +1,59 @@
+<header class="navbar">
+
+  <div class="navbar__container">
+
+    <!-- MARCA -->
+    <a routerLink="/" class="brand">
+      <img [src]="logoActual()" alt="Stroke" class="navbar__logo" /> </a>
+
+    <!-- NAVEGACIÓN ESCRITORIO -->
+    <nav class="navbar__navigation" aria-label="Navegación principal">
+
+      <a routerLink="/" routerLinkActive="navbar__link--active" [routerLinkActiveOptions]="{ exact: true }"
+        class="navbar__link">
+        Explorar
+      </a>
+
+      @if (auth.autenticado()) {
+
+      <a routerLink="/biblioteca" routerLinkActive="navbar__link--active" class="navbar__link">
+        Mi biblioteca
+      </a>
+
+      <a routerLink="/perfil" routerLinkActive="navbar__link--active" class="navbar__link">
+        Perfil
+      </a>
+
+      }
+
+    </nav>
+
+    <!-- ACCIONES DE USUARIO -->
+    <div class="navbar__actions">
+
+      @if (auth.autenticado()) {
+
+      <a routerLink="/perfil" class="navbar__user" title="Ir a mi perfil">
+        <span class="navbar__user-name">
+          {{ auth.user()?.name }}
+        </span>
+      </a>
+
+      <button type="button" (click)="salir()" class="navbar__logout">
+        Salir
+      </button>
+
+      } @else {
+
+      <button type="button" (click)="abrirLogin.emit()" class="navbar__login">
+        Iniciar sesión
+        <span aria-hidden="true">→</span>
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+</header>

@@ -1,0 +1,423 @@
+<main class="biblioteca">
+
+  <!-- ======================================
+       ENCABEZADO
+  ======================================= -->
+  <header class="biblioteca__header">
+
+    <div>
+      <span class="biblioteca__eyebrow">
+        STROKE / COLECCIÓN PERSONAL
+      </span>
+
+      <h1 class="biblioteca__title">
+        Mi biblioteca<span>.</span>
+      </h1>
+
+      <p class="biblioteca__description">
+        Tus lecturas en curso, pendientes y libros terminados.
+      </p>
+    </div>
+
+    <a routerLink="/" class="biblioteca__explore">
+      <span>+</span>
+      Explorar libros
+    </a>
+
+  </header>
+
+
+  <!-- ======================================
+       ESTADÍSTICAS Y PROMEDIOS
+  ======================================= -->
+  @if (!cargando() && !errorCarga() && estadisticas().total > 0) {
+  <section class="biblioteca__stats" aria-label="Resumen de lectura">
+
+    <div class="biblioteca__stat">
+      <span class="biblioteca__stat-value">{{ estadisticas().total }}</span>
+      <span class="biblioteca__stat-label">En colección</span>
+    </div>
+
+    <div class="biblioteca__stat">
+      <span class="biblioteca__stat-value">{{ estadisticas().leidos }}</span>
+      <span class="biblioteca__stat-label">Terminados</span>
+    </div>
+
+    <div class="biblioteca__stat">
+      <span class="biblioteca__stat-value">{{ estadisticas().leidosAnio }}</span>
+      <span class="biblioteca__stat-label">Leídos en {{ anioActual }}</span>
+    </div>
+
+    <div class="biblioteca__stat">
+      <span class="biblioteca__stat-value">
+        @if (estadisticas().promedioPuntaje !== null) {
+        {{ estadisticas().promedioPuntaje }}<small>/100</small>
+        } @else {
+        —
+        }
+      </span>
+      <span class="biblioteca__stat-label">Puntaje promedio</span>
+    </div>
+
+  </section>
+  }
+
+
+  <!-- ======================================
+       FILTROS POR ESTADO Y BUSCADOR
+  ======================================= -->
+  <div class="biblioteca__toolbar">
+
+    <nav class="biblioteca__filters" aria-label="Filtrar libros">
+
+      <button type="button" (click)="filtroEstado.set('todos')" [class.is-active]="filtroEstado() === 'todos'"
+        [attr.aria-pressed]="filtroEstado() === 'todos'">
+        Todos
+      </button>
+
+      <button type="button" (click)="filtroEstado.set('leyendo')" [class.is-active]="filtroEstado() === 'leyendo'"
+        [attr.aria-pressed]="filtroEstado() === 'leyendo'">
+        Leyendo
+      </button>
+
+      <button type="button" (click)="filtroEstado.set('quiero_leer')" [class.is-active]="filtroEstado() === 'quiero_leer'"
+        [attr.aria-pressed]="filtroEstado() === 'quiero_leer'">
+        Quiero leer
+      </button>
+
+      <button type="button" (click)="filtroEstado.set('leido')" [class.is-active]="filtroEstado() === 'leido'"
+        [attr.aria-pressed]="filtroEstado() === 'leido'">
+        Leídos
+      </button>
+
+      <button type="button" (click)="filtroEstado.set('abandonado')" [class.is-active]="filtroEstado() === 'abandonado'"
+        [attr.aria-pressed]="filtroEstado() === 'abandonado'">
+        Abandonados
+      </button>
+
+    </nav>
+
+    <div class="biblioteca__search" role="search">
+      <input type="search" [value]="busqueda()" (input)="onBusqueda($event)"
+        placeholder="Filtrar por título, autor o género..." aria-label="Buscar en mi biblioteca" />
+
+      @if (busqueda()) {
+      <button type="button" class="biblioteca__search-clear" (click)="limpiarBusqueda()" aria-label="Limpiar filtro">
+        ×
+      </button>
+      }
+    </div>
+
+  </div>
+
+
+  <!-- ======================================
+       CONTENIDO
+  ======================================= -->
+
+  @if (cargando()) {
+
+  <!-- CARGANDO -->
+  <section class="biblioteca__grid" aria-label="Cargando biblioteca">
+
+    @for (n of [1, 2, 3, 4]; track n) {
+    <div class="biblioteca__skeleton">
+
+      <div class="biblioteca__skeleton-cover"></div>
+
+      <div class="biblioteca__skeleton-info">
+        <div class="biblioteca__skeleton-line"></div>
+        <div class="biblioteca__skeleton-line biblioteca__skeleton-line--short"></div>
+        <div class="biblioteca__skeleton-line biblioteca__skeleton-line--small"></div>
+      </div>
+
+    </div>
+    }
+
+  </section>
+
+  } @else if (errorCarga(); as mensajeError) {
+
+  <!-- ERROR DE CARGA -->
+  <section class="biblioteca__empty" role="alert">
+
+    <span class="biblioteca__empty-symbol">!</span>
+
+    <span class="biblioteca__empty-eyebrow">
+      CONEXIÓN / ERROR
+    </span>
+
+    <h2>No pudimos abrir tu estantería.</h2>
+
+    <p>{{ mensajeError }}</p>
+
+    <button type="button" class="biblioteca__empty-link" (click)="cargarBiblioteca()">
+      Reintentar
+      <span>↻</span>
+    </button>
+
+  </section>
+
+  } @else if (librosFiltrados().length === 0) {
+
+  <!-- BIBLIOTECA VACÍA -->
+  <section class="biblioteca__empty">
+
+    <span class="biblioteca__empty-symbol">✳</span>
+
+    <span class="biblioteca__empty-eyebrow">
+      ESTANTERÍA / SIN REGISTROS
+    </span>
+
+    <h2>No hay libros en esta sección.</h2>
+
+    @if (busqueda().trim()) {
+    <p>
+      No encontramos coincidencias para "{{ busqueda().trim() }}" con los filtros actuales.
+    </p>
+
+    <button type="button" class="biblioteca__empty-link" (click)="limpiarBusqueda()">
+      Limpiar búsqueda
+      <span>×</span>
+    </button>
+    } @else {
+    <p>
+      Buscá un título o explorá recomendaciones desde el inicio
+      para sumarlo a tu estantería.
+    </p>
+
+    <a routerLink="/" class="biblioteca__empty-link">
+      Ir a explorar libros
+      <span>→</span>
+    </a>
+    }
+
+  </section>
+
+  } @else {
+
+  <!-- ======================================
+       CATÁLOGO
+  ======================================= -->
+  <section class="biblioteca__catalog">
+
+    <header class="biblioteca__catalog-header">
+      <h2>
+        @switch (filtroEstado()) {
+        @case ('leyendo') {
+        Lecturas en curso
+        }
+        @case ('quiero_leer') {
+        Próximas lecturas
+        }
+        @case ('leido') {
+        Libros terminados
+        }
+        @case ('abandonado') {
+        Lecturas abandonadas
+        }
+        @default {
+        Todos los libros
+        }
+        }
+      </h2>
+
+      <div class="biblioteca__catalog-meta">
+        <label class="biblioteca__sort">
+          <span>Ordenar por</span>
+          <select [value]="criterioOrden()" (change)="cambiarOrden($any($event.target).value)">
+            <option value="defecto">Predeterminado</option>
+            <option value="puntaje_desc">Puntos: mayor a menor</option>
+            <option value="puntaje_asc">Puntos: menor a mayor</option>
+            <option value="autor">Autor (A–Z)</option>
+            <option value="titulo">Título (A–Z)</option>
+            <option value="genero">Género (alfanumérico)</option>
+          </select>
+        </label>
+
+        <span>
+          {{ librosFiltrados().length }}
+          {{ librosFiltrados().length === 1 ? 'libro' : 'libros' }}
+        </span>
+      </div>
+    </header>
+
+
+    <!-- LIBROS -->
+    <div class="biblioteca__grid">
+
+      @for (item of librosFiltrados(); track item.id) {
+
+      <article class="biblioteca__book">
+
+        <!-- PORTADA -->
+        <a [routerLink]="['/biblioteca', item.id]" class="biblioteca__cover" [attr.aria-label]="'Abrir ' + item.titulo">
+
+          <app-book-cover [titulo]="item.titulo" [autores]="item.autores" [urlPortada]="item.url_portada"
+            [compacto]="true" />
+
+        </a>
+
+
+        <!-- INFORMACIÓN -->
+        <div class="biblioteca__book-content">
+
+          <div class="biblioteca__book-main">
+
+            <div class="biblioteca__book-heading">
+
+              <a [routerLink]="['/biblioteca', item.id]" class="biblioteca__book-title">
+                {{ item.titulo }}
+              </a>
+
+              <span class="biblioteca__status"
+                [class.status-reading]="item.estado === 'leyendo'"
+                [class.status-pending]="item.estado === 'quiero_leer'"
+                [class.status-finished]="item.estado === 'leido'"
+                [class.status-abandoned]="item.estado === 'abandonado'">
+                {{ etiquetaEstado(item.estado) }}
+              </span>
+
+            </div>
+
+            <p class="biblioteca__author">
+              {{ item.autores.join(', ') }}
+            </p>
+
+            <p class="biblioteca__genre">
+              <span>Género</span>
+              {{ obtenerGeneros(item).join(', ') }}
+            </p>
+
+            <!-- FECHAS -->
+            @if (item.fecha_inicio || item.fecha_fin) {
+
+            <div class="biblioteca__dates">
+
+              @if (item.fecha_inicio) {
+              <p>
+                <span>Inicio</span>
+                {{ item.fecha_inicio.slice(0, 10) }}
+              </p>
+              }
+
+              @if (item.fecha_fin) {
+              <p>
+                <span>Finalización</span>
+                {{ item.fecha_fin.slice(0, 10) }}
+              </p>
+              }
+
+            </div>
+
+            }
+
+            <!-- PROGRESO DE LECTURA -->
+            @let porcentaje = porcentajeProgreso(item);
+            @if (item.estado === 'leyendo' && porcentaje !== null) {
+            <div class="biblioteca__progress">
+              <div class="biblioteca__progress-meta">
+                <span>Pág. {{ item.pagina_actual ?? 0 }} / {{ item.paginas_totales }}</span>
+                <strong>{{ porcentaje }}%</strong>
+              </div>
+              <div class="biblioteca__progress-track" role="progressbar" [attr.aria-valuenow]="porcentaje"
+                aria-valuemin="0" aria-valuemax="100">
+                <div class="biblioteca__progress-fill" [style.width.%]="porcentaje"></div>
+              </div>
+            </div>
+            }
+
+          </div>
+
+
+          <!-- PIE DE FICHA -->
+          <footer class="biblioteca__book-footer">
+
+            @if (item.puntaje != null) {
+            <span class="biblioteca__rating">
+              <span>★</span>
+              {{ item.puntaje }}/100
+            </span>
+            } @else {
+            <span></span>
+            }
+
+            <div class="biblioteca__book-actions">
+
+              <button type="button" class="biblioteca__delete" (click)="abrirConfirmacionEliminar(item)"
+                [attr.aria-label]="'Eliminar ' + item.titulo">
+                Eliminar
+              </button>
+
+              <a [routerLink]="['/biblioteca', item.id]" class="biblioteca__open">
+                Abrir ficha
+                <span>→</span>
+              </a>
+
+            </div>
+
+          </footer>
+
+        </div>
+
+      </article>
+
+      }
+
+    </div>
+
+  </section>
+
+  }
+
+
+  <!-- ======================================
+       MODAL DE CONFIRMACIÓN
+  ======================================= -->
+  @if (libroAEliminar(); as libro) {
+  <div class="biblioteca__modal-backdrop" (click)="cerrarConfirmacionEliminar()">
+    <section class="biblioteca__modal" role="dialog" aria-modal="true" aria-labelledby="eliminar-titulo"
+      (click)="$event.stopPropagation()">
+
+      <span class="biblioteca__modal-eyebrow">
+        COLECCIÓN PERSONAL / ELIMINAR
+      </span>
+
+      <h2 id="eliminar-titulo">
+        ¿Eliminar este libro?
+      </h2>
+
+      <p class="biblioteca__modal-description">
+        Vas a quitar <strong>{{ libro.titulo }}</strong>
+        de tu biblioteca.
+      </p>
+
+      <p class="biblioteca__modal-warning">
+        Esta acción no se puede deshacer.
+      </p>
+
+      @if (errorEliminacion()) {
+      <p class="biblioteca__modal-error" role="alert">
+        {{ errorEliminacion() }}
+      </p>
+      }
+
+      <div class="biblioteca__modal-actions">
+
+        <button type="button" class="biblioteca__modal-cancel" (click)="cerrarConfirmacionEliminar()"
+          [disabled]="eliminando()">
+          Cancelar
+        </button>
+
+        <button type="button" class="biblioteca__modal-confirm" (click)="confirmarEliminacion()"
+          [disabled]="eliminando()">
+          {{ eliminando() ? 'Eliminando...' : 'Sí, eliminar' }}
+        </button>
+
+      </div>
+
+    </section>
+  </div>
+  }
+
+</main>

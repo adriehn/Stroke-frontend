@@ -1,0 +1,119 @@
+
+<div
+  class="login-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="login-modal-titulo"
+  (click)="cerrar.emit()"
+>
+  <div
+    class="login-modal"
+    (click)="$event.stopPropagation()"
+  >
+
+    <!-- ENCABEZADO -->
+    <header class="login-modal__header">
+
+      <div class="login-modal__brand">
+        <span class="login-modal__brand-mark">S</span>
+        <span>STROKE</span>
+      </div>
+
+      <button
+        type="button"
+        (click)="cerrar.emit()"
+        aria-label="Cerrar"
+        class="login-modal__close"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+
+    </header>
+
+    <!-- CONTENIDO -->
+    <div class="login-modal__content">
+
+      <span class="login-modal__eyebrow">
+        TU BIBLIOTECA PERSONAL
+      </span>
+
+      <h2 id="login-modal-titulo">
+        Entrá a tu <em>biblioteca.</em>
+      </h2>
+
+      <p class="login-modal__description">
+        Iniciá sesión para guardar libros, puntuar tus lecturas
+        y registrar tus notas capítulo por capítulo.
+      </p>
+
+      <!-- ERROR -->
+      @if (error()) {
+        <p class="login-modal__error" role="alert">
+          {{ error() }}
+        </p>
+      }
+
+      <!-- GOOGLE -->
+      <button
+        type="button"
+        [disabled]="cargando()"
+        [attr.aria-busy]="cargando()"
+        (click)="continuarConGoogle()"
+        class="login-modal__google"
+      >
+
+        <svg
+          class="login-modal__google-icon"
+          viewBox="0 0 48 48"
+          aria-hidden="true"
+        >
+          <path
+            fill="#EA4335"
+            d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
+          />
+          <path
+            fill="#4285F4"
+            d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.55 5.86c4.41-4.07 7.21-10.07 7.21-17.51Z"
+          />
+          <path
+            fill="#FBBC05"
+            d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.6.28-3.14.77-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.86.93 7.5 2.56 10.78l7.97-6.19Z"
+          />
+          <path
+            fill="#34A853"
+            d="M24 48c6.48 0 11.93-2.13 15.9-5.79l-7.55-5.86c-2.1 1.41-4.79 2.24-8.35 2.24-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"
+          />
+        </svg>
+
+        <span>
+          {{ cargando() ? 'Redirigiendo...' : 'Continuar con Google' }}
+        </span>
+
+        @if (!cargando()) {
+          <span class="login-modal__google-arrow">→</span>
+        }
+
+      </button>
+
+      <p class="login-modal__notice">
+        Utilizá tu cuenta de Google para acceder a tu espacio personal.
+      </p>
+
+    </div>
+
+    <!-- PIE -->
+    <footer class="login-modal__footer">
+      <span>STROKE</span>
+      <span>UNA HISTORIA A LA VEZ.</span>
+    </footer>
+
+  </div>
+</div>

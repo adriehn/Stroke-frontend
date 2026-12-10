@@ -1,0 +1,156 @@
+
+:host {
+  display: block;
+}
+
+/* ========================================
+   NAVEGACIÓN INFERIOR
+======================================== */
+
+.bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+
+  display: none;
+
+  width: 100%;
+
+  padding-bottom: env(safe-area-inset-bottom);
+
+  border-top: 1px solid var(--border);
+
+  background: var(--bg-card);
+  background: color-mix(
+    in srgb,
+    var(--bg-card) 96%,
+    transparent
+  );
+
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+
+  transform: translateY(0);
+
+  transition: transform 0.3s ease;
+}
+
+/* OCULTAR AL HACER SCROLL */
+
+.bottom-nav--hidden {
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+/* ========================================
+   CONTENEDOR
+======================================== */
+
+.bottom-nav__container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  width: min(100%, 480px);
+  height: 64px;
+
+  margin-inline: auto;
+}
+
+/* ========================================
+   ELEMENTOS DE NAVEGACIÓN
+======================================== */
+
+.bottom-nav__link {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  min-width: 0;
+  height: 100%;
+
+  color: var(--text-muted);
+
+  text-decoration: none;
+
+  -webkit-tap-highlight-color: transparent;
+
+  transition: color 0.18s ease;
+}
+
+.bottom-nav__link:hover {
+  color: var(--text-main);
+}
+
+/* INDICADOR ACTIVO */
+
+.bottom-nav__link--active {
+  color: var(--accent);
+}
+
+.bottom-nav__link--active::before {
+  position: absolute;
+  top: -1px;
+
+  width: 25px;
+  height: 2px;
+
+  background: var(--accent);
+
+  content: "";
+}
+
+/* ========================================
+   ICONOS
+======================================== */
+
+.bottom-nav__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 24px;
+  height: 24px;
+}
+
+.bottom-nav__icon svg {
+  display: block;
+
+  width: 22px;
+  height: 22px;
+}
+
+/* ========================================
+   ETIQUETAS
+======================================== */
+
+.bottom-nav__label {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.bottom-nav__link--active .bottom-nav__label {
+  font-weight: 750;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 767px) {
+  .bottom-nav {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav {
+    transition: none;
+  }
+}
