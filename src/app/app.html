@@ -1,3 +1,6 @@
+<!-- ATMÓSFERA ANIMADA DE FONDO -->
+<app-atmosfera [tema]="theme.temaActual()" />
+
 <div class="app-shell">
 
   <!-- NAVEGACIÓN SUPERIOR -->
@@ -13,8 +16,9 @@
 
   <!-- MODAL DE AUTENTICACIÓN -->
   @if (mostrarLogin()) {
-  <app-login-modal (cerrar)="mostrarLogin.set(false)" />
+    <app-login-modal (cerrar)="mostrarLogin.set(false)" />
   }
+
   <!-- NOTIFICACIONES TOAST -->
   <app-toast />
 </div>

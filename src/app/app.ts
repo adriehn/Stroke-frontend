@@ -10,10 +10,11 @@ import { LoginModal } from './shared/login-modal/login-modal';
 import { Navbar } from './shared/navbar/navbar';
 import { Title } from '@angular/platform-browser';
 import { Toast } from './shared/toast/toast';
+import { Atmosfera } from './shared/atmosfera/atmosfera';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar, BottomNav, LoginModal, Toast],
+  imports: [RouterOutlet, Navbar, BottomNav, LoginModal, Toast, Atmosfera],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -21,8 +22,8 @@ import { Toast } from './shared/toast/toast';
 export class App implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly perfilApi = inject(PerfilApiService);
-  private readonly theme = inject(ThemeService);
-  private readonly destroyRef = inject(DestroyRef);
+  protected readonly theme = inject(ThemeService);
+    private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   protected readonly mostrarLogin = signal(false);
