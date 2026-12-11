@@ -29,8 +29,7 @@ export class Navbar {
   protected readonly logoActual = computed(() => {
     const tema = this.themeService.temaActual();
 
-    const temasOscuros = ['magia', 'terror'];
-
+    const temasOscuros = ['magia', 'terror', 'suspenso', 'scifi', 'bosque'];
     return temasOscuros.includes(tema)
       ? 'Logo_horizontal_navbar.png'
       : 'Logo_horizontal_navbar_oscuro.png';

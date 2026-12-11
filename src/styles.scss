@@ -1,4 +1,3 @@
-
 /* ==========================================
    STROKE — SISTEMA VISUAL GLOBAL
 ========================================== */
@@ -8,7 +7,7 @@
    01. TEMAS
 ========================================== */
 
-/* MARFIL EDITORIAL — Predeterminado */
+/* MARFIL EDITORIAL — Predeterminado (Claro) */
 :root,
 [data-tema="editorial"] {
   color-scheme: light;
@@ -29,10 +28,13 @@
   --input-bg: #fbfbf9;
   --surface-hover: #f0efea;
 
+  --bg-glow: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(112, 59, 61, 0.05), transparent 70%);
+  --accent-glow: 0 4px 14px rgba(112, 59, 61, 0.16);
   --pattern: none;
+  --pattern-size: auto;
 }
 
-/* NOCHE CLÁSICA */
+/* NOCHE CLÁSICA (Oscuro) */
 [data-tema="magia"] {
   color-scheme: dark;
 
@@ -52,10 +54,13 @@
   --input-bg: #141e27;
   --surface-hover: #24313b;
 
-  --pattern: none;
+  --bg-glow: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(195, 166, 107, 0.11), transparent 70%);
+  --accent-glow: 0 0 18px rgba(195, 166, 107, 0.25);
+  --pattern: radial-gradient(rgba(237, 240, 235, 0.08) 1px, transparent 1px);
+  --pattern-size: 36px 36px;
 }
 
-/* MALVA */
+/* MALVA (Claro) */
 [data-tema="romance"] {
   color-scheme: light;
 
@@ -75,10 +80,13 @@
   --input-bg: #fcf8fa;
   --surface-hover: #f0e6eb;
 
+  --bg-glow: radial-gradient(ellipse 65% 40% at 50% 0%, rgba(137, 86, 106, 0.08), transparent 70%);
+  --accent-glow: 0 4px 16px rgba(137, 86, 106, 0.18);
   --pattern: none;
+  --pattern-size: auto;
 }
 
-/* CARBÓN */
+/* CARBÓN (Oscuro) */
 [data-tema="terror"] {
   color-scheme: dark;
 
@@ -98,33 +106,45 @@
   --input-bg: #1c1e1f;
   --surface-hover: #2d302f;
 
+  --bg-glow: radial-gradient(ellipse 65% 40% at 50% 0%, rgba(165, 75, 69, 0.14), transparent 70%);
+  --accent-glow: 0 0 18px rgba(165, 75, 69, 0.28);
   --pattern: none;
+  --pattern-size: auto;
 }
 
-/* AZUL TINTA */
+/* SUSPENSO / NOIR — Azul pizarra frío y ámbar (Oscuro) */
 [data-tema="suspenso"] {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --bg-app: #edf1f5;
-  --bg-card: #f9fbfd;
-  --bg-soft: #e9eef4;
+  --bg-app: #0f1722;
+  --bg-card: #162130;
+  --bg-soft: #1d2b3d;
 
-  --text-main: #202c39;
-  --text-muted: #647284;
+  --text-main: #e8eef5;
+  --text-muted: #94a5b8;
 
-  --accent: #365b80;
-  --accent-contrast: #ffffff;
+  --accent: #d9943b;
+  --accent-contrast: #0f1722;
 
-  --border: #d2dbe5;
-  --border-strong: #aebbc9;
+  --border: #2c3d52;
+  --border-strong: #465d78;
 
-  --input-bg: #f7f9fc;
-  --surface-hover: #e2eaf2;
+  --input-bg: #131d2a;
+  --surface-hover: #213145;
 
-  --pattern: none;
+  --bg-glow: radial-gradient(ellipse 60% 40% at 85% 0%, rgba(217, 148, 59, 0.10), transparent 65%);
+  --accent-glow: 0 0 18px rgba(217, 148, 59, 0.24);
+  --pattern: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 18px,
+    rgba(232, 238, 245, 0.018) 18px,
+    rgba(232, 238, 245, 0.018) 19px
+  );
+  --pattern-size: auto;
 }
 
-/* SEPIA */
+/* SEPIA (Claro) */
 [data-tema="pergamino"] {
   color-scheme: light;
 
@@ -144,10 +164,13 @@
   --input-bg: #fbf6eb;
   --surface-hover: #e9ddc9;
 
-  --pattern: none;
+  --bg-glow: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(168, 118, 62, 0.10), transparent 70%);
+  --accent-glow: 0 4px 16px rgba(121, 80, 47, 0.18);
+  --pattern: radial-gradient(rgba(121, 80, 47, 0.06) 1px, transparent 1px);
+  --pattern-size: 26px 26px;
 }
 
-/* OLIVA */
+/* OLIVA (Claro) */
 [data-tema="ensayo"] {
   color-scheme: light;
 
@@ -167,7 +190,88 @@
   --input-bg: #f6f8f1;
   --surface-hover: #e5eadf;
 
+  --bg-glow: radial-gradient(ellipse 65% 40% at 50% 0%, rgba(83, 99, 67, 0.07), transparent 70%);
+  --accent-glow: 0 4px 15px rgba(83, 99, 67, 0.16);
   --pattern: none;
+  --pattern-size: auto;
+}
+
+/* ÓRBITA — Ciencia ficción (Oscuro) */
+[data-tema="scifi"] {
+  color-scheme: dark;
+
+  --bg-app: #0b1017;
+  --bg-card: #111924;
+  --bg-soft: #172230;
+
+  --text-main: #e4eef5;
+  --text-muted: #849bb0;
+
+  --accent: #4ecdc4;
+  --accent-contrast: #081216;
+
+  --border: #233344;
+  --border-strong: #39526b;
+
+  --input-bg: #0e151f;
+  --surface-hover: #1b2838;
+
+  --bg-glow: radial-gradient(ellipse 65% 42% at 50% 0%, rgba(78, 205, 196, 0.11), transparent 70%);
+  --accent-glow: 0 0 20px rgba(78, 205, 196, 0.25);
+  --pattern: radial-gradient(rgba(78, 205, 196, 0.12) 1px, transparent 1px);
+  --pattern-size: 28px 28px;
+}
+
+/* BOSQUE ANTIGUO — Fantasía (Oscuro) */
+[data-tema="bosque"] {
+  color-scheme: dark;
+
+  --bg-app: #101914;
+  --bg-card: #17231c;
+  --bg-soft: #1e2d24;
+
+  --text-main: #eaece6;
+  --text-muted: #98a89d;
+
+  --accent: #cfa85f;
+  --accent-contrast: #101914;
+
+  --border: #2c3f33;
+  --border-strong: #466150;
+
+  --input-bg: #131e17;
+  --surface-hover: #223329;
+
+  --bg-glow: radial-gradient(ellipse 70% 45% at 20% 0%, rgba(82, 148, 104, 0.14), transparent 70%);
+  --accent-glow: 0 0 18px rgba(207, 168, 95, 0.24);
+  --pattern: radial-gradient(rgba(207, 168, 95, 0.08) 1px, transparent 1px);
+  --pattern-size: 42px 42px;
+}
+
+/* LAVANDA — Poesía (Claro) */
+[data-tema="poesia"] {
+  color-scheme: light;
+
+  --bg-app: #f4f1f7;
+  --bg-card: #fcfbfe;
+  --bg-soft: #ede7f3;
+
+  --text-main: #272133;
+  --text-muted: #6f6680;
+
+  --accent: #6d4ca6;
+  --accent-contrast: #ffffff;
+
+  --border: #ddd4e8;
+  --border-strong: #bfb0d4;
+
+  --input-bg: #faf8fc;
+  --surface-hover: #eae3f2;
+
+  --bg-glow: radial-gradient(ellipse 65% 40% at 50% 0%, rgba(109, 76, 166, 0.08), transparent 70%);
+  --accent-glow: 0 4px 16px rgba(109, 76, 166, 0.18);
+  --pattern: radial-gradient(rgba(109, 76, 166, 0.07) 1px, transparent 1px);
+  --pattern-size: 32px 32px;
 }
 
 
@@ -194,8 +298,10 @@ body {
   margin: 0;
 
   background-color: var(--bg-app);
-  background-image: var(--pattern);
-  background-repeat: repeat;
+  background-image: var(--bg-glow, none), var(--pattern, none);
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 600px, var(--pattern-size, auto);
+  background-attachment: scroll, fixed;
 
   color: var(--text-main);
 
@@ -259,9 +365,6 @@ a {
 button:disabled {
   cursor: not-allowed;
 }
-
-
-
 
 
 /* ==========================================
