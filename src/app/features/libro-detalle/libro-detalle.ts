@@ -21,6 +21,7 @@ import { mapearGenerosLibro } from '../../core/utils/genero.mapper';
 import { BookCover } from '../../shared/book-cover/book-cover';
 import { StarRatingSlider } from '../../shared/star-rating-slider/star-rating-slider';
 import { NotasCapitulo } from './notas-capitulo/notas-capitulo';
+import { LibroExcelService } from '../../core/services/libro-excel.service';
 
 @Component({
   selector: 'app-libro-detalle',
@@ -52,6 +53,9 @@ export class LibroDetalle implements OnInit {
   protected readonly eliminando = signal(false);
   protected readonly mensaje = signal<string | null>(null);
   protected readonly confirmarEliminar = signal(false);
+
+  private readonly libroExcel = inject(LibroExcelService);
+  protected readonly exportandoExcel = signal(false);
 
   protected readonly generos = computed(() =>
     mapearGenerosLibro(this.libro()?.categorias)
@@ -220,5 +224,36 @@ export class LibroDetalle implements OnInit {
 
   private hoyISO(): string {
     return new Date().toISOString().slice(0, 10);
+  }
+
+  protected exportarExcel(): void {
+    const actual = this.libro();
+    if (!actual || this.exportandoExcel()) return;
+
+    this.exportandoExcel.set(true);
+
+    const libroSnapshot: LibroBiblioteca = {
+      ...actual,
+      estado: this.estado(),
+      fecha_inicio: this.fechaInicio() || null,
+      fecha_fin: this.estado() === 'leido' ? this.fechaFin() || null : null,
+      puntaje: this.estado() === 'leido' ? this.puntaje() : null,
+      resena: this.estado() === 'leido' ? this.resena().trim() || null : null,
+      paginas_totales: this.paginasTotales(),
+      pagina_actual: this.paginaActual()
+    };
+
+    this.bibliotecaApi
+      .listarNotas(actual.id)
+      .pipe(
+        catchError(() => of([])),
+        switchMap(notas => this.libroExcel.exportarLibro(libroSnapshot, notas)),
+        finalize(() => this.exportandoExcel.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: () => this.toast.exito('Excel descargado.'),
+        error: () => this.toast.error('No se pudo generar el archivo Excel.')
+      });
   }
 }

@@ -33,6 +33,44 @@
   font-size: 16px;
 }
 
+/* ==========================================
+excel
+========================================== */
+.detalle__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.detalle__export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, opacity .18s ease;
+}
+
+.detalle__export-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.detalle__export-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
 
 /* ==========================================
    CABECERA DEL LIBRO

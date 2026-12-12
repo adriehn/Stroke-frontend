@@ -19,6 +19,7 @@
     "@angular/router": "^22.2.0",
     "@angular/service-worker": "22.3.0",
     "better-auth": "^1.7.29",
+    "exceljs": "^4.4.0",
     "postcss": "^8.5.34",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
