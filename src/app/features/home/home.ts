@@ -36,6 +36,7 @@ import { LibrosApiService } from '../../core/services/libros-api.service';
 import { BookActionModal } from '../../shared/book-action-modal/book-action-modal';
 import { BookCover } from '../../shared/book-cover/book-cover';
 import { LoginModal } from '../../shared/login-modal/login-modal';
+import { DonacionesApiService } from '../../core/services/donaciones-api.service';
 
 const LIMITE_BUSQUEDA = 12;
 const MAX_RESULTADOS_BUSQUEDA = 96;
@@ -53,7 +54,8 @@ export class Home implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-
+  protected readonly donacionesApi = inject(DonacionesApiService);
+  
   private readonly busquedaInput$ = new Subject<string>();
   private readonly reintentarBusqueda$ = new Subject<void>();
   private readonly cargarMas$ = new Subject<void>();

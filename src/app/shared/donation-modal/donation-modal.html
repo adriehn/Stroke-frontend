@@ -1,0 +1,138 @@
+<div
+  class="donation-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="donation-modal-titulo"
+  (click)="cerrar.emit()"
+>
+  <div
+    class="donation-modal"
+    (click)="$event.stopPropagation()"
+  >
+
+    <!-- ENCABEZADO -->
+    <header class="donation-modal__header">
+
+      <div class="donation-modal__brand">
+        <span class="donation-modal__brand-mark">S</span>
+        <span>STROKE</span>
+      </div>
+
+      <button
+        type="button"
+        (click)="cerrar.emit()"
+        aria-label="Cerrar"
+        class="donation-modal__close"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+
+    </header>
+
+    <!-- CONTENIDO -->
+    <div class="donation-modal__content">
+
+      <span class="donation-modal__eyebrow">
+        PROYECTO INDEPENDIENTE
+      </span>
+
+      <h2 id="donation-modal-titulo">
+        Mantené Stroke <em>en línea.</em>
+      </h2>
+
+      <p class="donation-modal__description">
+        Stroke es una herramienta gratuita y sin fines de lucro creada de forma
+        independiente. Si te sirve para organizar tus lecturas, cualquier aporte
+        voluntario ayuda a cubrir los servidores y el desarrollo.
+      </p>
+
+      <!-- MONTOS SUGERIDOS -->
+      <div class="donation-modal__presets" role="group" aria-label="Montos sugeridos en pesos argentinos">
+        @for (monto of montosSugeridos; track monto) {
+          <button
+            type="button"
+            class="donation-modal__preset"
+            [class.donation-modal__preset--active]="!montoPersonalizado() && montoSeleccionado() === monto"
+            (click)="seleccionarSugerido(monto)"
+          >
+            ${{ monto.toLocaleString('es-AR') }}
+          </button>
+        }
+      </div>
+
+      <!-- OTRO MONTO -->
+      <div class="donation-modal__custom">
+        <label for="donation-custom-amount" class="donation-modal__label">
+          O ELEGÍ OTRO MONTO (ARS)
+        </label>
+
+        <div class="donation-modal__input-wrap">
+          <span class="donation-modal__currency" aria-hidden="true">$</span>
+          <input
+            id="donation-custom-amount"
+            type="text"
+            inputmode="numeric"
+            [value]="montoPersonalizado()"
+            (input)="onInputMonto($event)"
+            placeholder="Ej. 2500"
+            class="donation-modal__input"
+          />
+        </div>
+      </div>
+
+      <!-- ERROR -->
+      @if (error()) {
+        <p class="donation-modal__error" role="alert">
+          {{ error() }}
+        </p>
+      }
+
+      <!-- ACCIÓN PRINCIPAL -->
+      <button
+        type="button"
+        [disabled]="cargando() || !montoValido()"
+        [attr.aria-busy]="cargando()"
+        (click)="iniciarDonacion()"
+        class="donation-modal__submit"
+      >
+        <span>
+          @if (cargando()) {
+            Preparando Mercado Pago...
+          } @else if (montoValido()) {
+            Donar ${{ montoFormateado() }} con Mercado Pago
+          } @else {
+            Ingresá un monto válido
+          }
+        </span>
+
+        @if (!cargando() && montoValido()) {
+          <span class="donation-modal__submit-arrow">→</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="cerrar.emit()"
+        class="donation-modal__later"
+      >
+        Continuar sin donar
+      </button>
+
+    </div>
+
+    <!-- PIE -->
+    <footer class="donation-modal__footer">
+      <span>STROKE</span>
+      <span>GRACIAS POR LEER ACÁ.</span>
+    </footer>
+
+  </div>
+</div>

@@ -3,9 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { catchError, filter, of, switchMap } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
+import { DonacionesApiService } from './core/services/donaciones-api.service';
 import { PerfilApiService } from './core/services/perfil-api.service';
 import { ThemeService } from './core/services/theme.service';
+import { ToastService } from './core/services/toast.service';
 import { BottomNav } from './shared/bottom-nav/bottom-nav';
+import { DonationModal } from './shared/donation-modal/donation-modal';
 import { LoginModal } from './shared/login-modal/login-modal';
 import { Navbar } from './shared/navbar/navbar';
 import { Title } from '@angular/platform-browser';
@@ -14,7 +17,7 @@ import { Atmosfera } from './shared/atmosfera/atmosfera';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar, BottomNav, LoginModal, Toast, Atmosfera],
+  imports: [RouterOutlet, Navbar, BottomNav, LoginModal, DonationModal, Toast, Atmosfera],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -22,11 +25,14 @@ import { Atmosfera } from './shared/atmosfera/atmosfera';
 export class App implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly perfilApi = inject(PerfilApiService);
+  private readonly toast = inject(ToastService);
+  protected readonly donacionesApi = inject(DonacionesApiService);
   protected readonly theme = inject(ThemeService);
-    private readonly destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   protected readonly mostrarLogin = signal(false);
+
   constructor() {
     this.router.events
       .pipe(
@@ -43,13 +49,14 @@ export class App implements OnInit {
         };
 
         const titulo = titulos[url] ?? 'Stroke | Lectura';
-
         this.title.setTitle(titulo);
       });
   }
+
   ngOnInit(): void {
     this.theme.aplicarTema(this.theme.temaActual());
 
+    const volvioDeDonacion = this.procesarRetornoDonacion();
     const teniaToken = Boolean(this.auth.token());
 
     if (teniaToken) {
@@ -70,6 +77,11 @@ export class App implements OnInit {
             this.perfilApi.limpiarCache();
             return of(null);
           }
+
+          if (!volvioDeDonacion) {
+            setTimeout(() => this.donacionesApi.evaluarAperturaDiaria(), 900);
+          }
+
           return teniaToken
             ? of(null)
             : this.perfilApi.obtener().pipe(catchError(() => of(null)));
@@ -79,6 +91,30 @@ export class App implements OnInit {
       .subscribe();
   }
 
+  private procesarRetornoDonacion(): boolean {
+    const params = new URLSearchParams(window.location.search);
+    const estado = params.get('donacion');
 
+    if (!estado) {
+      return false;
+    }
 
+    if (estado === 'gracias') {
+      this.donacionesApi.posponerPorDonacion(30);
+      this.toast.exito('¡Muchas gracias por apoyar a Stroke!');
+    } else if (estado === 'pendiente') {
+      this.toast.info('Tu donación quedó pendiente de acreditación.');
+    } else if (estado === 'error') {
+      this.toast.error('No se pudo completar la donación.');
+    }
+
+    params.delete('donacion');
+    const limpia = params.toString();
+    const nuevaUrl = limpia
+      ? `${window.location.pathname}?${limpia}`
+      : window.location.pathname;
+    window.history.replaceState({}, '', nuevaUrl);
+
+    return true;
+  }
 }

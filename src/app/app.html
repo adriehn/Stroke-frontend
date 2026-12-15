@@ -19,6 +19,11 @@
     <app-login-modal (cerrar)="mostrarLogin.set(false)" />
   }
 
+  <!-- MODAL DE DONACIÓN -->
+  @if (donacionesApi.modalAbierto()) {
+    <app-donation-modal (cerrar)="donacionesApi.cerrarModal()" />
+  }
+
   <!-- NOTIFICACIONES TOAST -->
   <app-toast />
 </div>
