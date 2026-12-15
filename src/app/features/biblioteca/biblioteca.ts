@@ -16,6 +16,7 @@ import { BibliotecaApiService } from '../../core/services/biblioteca-api.service
 import { ToastService } from '../../core/services/toast.service';
 import { mapearGenerosLibro } from '../../core/utils/genero.mapper';
 import { BookCover } from '../../shared/book-cover/book-cover';
+import { ManualBookModal } from '../../shared/manual-book-modal/manual-book-modal';
 
 type FiltroEstado = 'todos' | EstadoLectura;
 
@@ -84,7 +85,7 @@ function compararPuntaje(
 
 @Component({
   selector: 'app-biblioteca',
-  imports: [RouterLink, BookCover],
+  imports: [RouterLink, BookCover, ManualBookModal],
   templateUrl: './biblioteca.html',
   styleUrl: './biblioteca.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -102,6 +103,7 @@ export class Biblioteca implements OnInit {
   protected readonly libros = signal<LibroBiblioteca[]>([]);
   protected readonly cargando = signal(true);
   protected readonly errorCarga = signal<string | null>(null);
+  protected readonly mostrarModalManual = signal(false);
 
   protected readonly filtroEstado = signal<FiltroEstado>(this.leerFiltroInicial());
   protected readonly criterioOrden = signal<CriterioOrden>(this.leerOrdenInicial());
@@ -200,6 +202,11 @@ export class Biblioteca implements OnInit {
     }
   });
 
+  protected onLibroManualGuardado(creado: LibroBiblioteca): void {
+    this.libros.update(lista => [creado, ...lista]);
+    this.mostrarModalManual.set(false);
+    this.toast.exito(`"${creado.titulo}" se agregó a tu biblioteca.`);
+  }
   constructor() {
     effect(() => {
       const estado = this.filtroEstado();

@@ -19,10 +19,17 @@
       </p>
     </div>
 
-    <a routerLink="/" class="biblioteca__explore">
-      <span>+</span>
-      Explorar libros
-    </a>
+    <div class="biblioteca__header-actions">
+      <button type="button" class="biblioteca__add-manual" (click)="mostrarModalManual.set(true)">
+        <span>+</span>
+        Agregar libro
+      </button>
+
+      <a routerLink="/" class="biblioteca__explore">
+        <span>+</span>
+        Explorar libros
+      </a>
+    </div>
 
   </header>
 
@@ -80,8 +87,8 @@
         Leyendo
       </button>
 
-      <button type="button" (click)="filtroEstado.set('quiero_leer')" [class.is-active]="filtroEstado() === 'quiero_leer'"
-        [attr.aria-pressed]="filtroEstado() === 'quiero_leer'">
+      <button type="button" (click)="filtroEstado.set('quiero_leer')"
+        [class.is-active]="filtroEstado() === 'quiero_leer'" [attr.aria-pressed]="filtroEstado() === 'quiero_leer'">
         Quiero leer
       </button>
 
@@ -270,10 +277,8 @@
                 {{ item.titulo }}
               </a>
 
-              <span class="biblioteca__status"
-                [class.status-reading]="item.estado === 'leyendo'"
-                [class.status-pending]="item.estado === 'quiero_leer'"
-                [class.status-finished]="item.estado === 'leido'"
+              <span class="biblioteca__status" [class.status-reading]="item.estado === 'leyendo'"
+                [class.status-pending]="item.estado === 'quiero_leer'" [class.status-finished]="item.estado === 'leido'"
                 [class.status-abandoned]="item.estado === 'abandonado'">
                 {{ etiquetaEstado(item.estado) }}
               </span>
@@ -419,5 +424,8 @@
     </section>
   </div>
   }
-
+  <!-- MODAL PARA AGREGAR LIBRO MANUAL -->
+  @if (mostrarModalManual()) {
+  <app-manual-book-modal (cerrar)="mostrarModalManual.set(false)" (guardado)="onLibroManualGuardado($event)" />
+  }
 </main>

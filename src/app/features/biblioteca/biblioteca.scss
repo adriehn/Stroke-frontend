@@ -95,6 +95,49 @@
   font-weight: 400;
 }
 
+.biblioteca__header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.biblioteca__add-manual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  min-height: 43px;
+  flex-shrink: 0;
+  padding: 0 16px;
+
+  border: 1px solid var(--accent);
+  border-radius: 0;
+
+  background: transparent;
+  color: var(--accent);
+
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+
+  transition:
+    background-color .18s ease,
+    color .18s ease;
+}
+
+.biblioteca__add-manual:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.biblioteca__add-manual>span {
+  font-size: 17px;
+  font-weight: 400;
+}
 
 /* ==========================================
    FILTROS

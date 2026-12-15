@@ -251,8 +251,18 @@ export class LibroExcelService {
     private obtenerPortadaPngBase64(url?: string | null): Observable<string | null> {
         if (!url) return of(null);
 
-        const proxyUrl = `${environment.apiUrl}/libros/portada-proxy?url=${encodeURIComponent(url)}`;
-        return from(fetch(proxyUrl)).pipe(
+        // Si ya es un PNG en base64, no hace falta reprocesar ni llamar al proxy
+        if (url.startsWith('data:image/png;base64,')) {
+            return of(url);
+        }
+
+        // Si es una portada manual (JPEG/WebP en base64), hacemos fetch local al Data URL
+        // para convertirla a PNG con blobAPngBase64 sin pasar por el proxy del backend
+        const origen = url.startsWith('data:image/')
+            ? url
+            : `${environment.apiUrl}/libros/portada-proxy?url=${encodeURIComponent(url)}`;
+
+        return from(fetch(origen)).pipe(
             switchMap(res => {
                 if (!res.ok) return of(null);
                 return from(res.blob());

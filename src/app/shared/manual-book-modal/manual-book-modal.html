@@ -1,0 +1,194 @@
+<div
+  class="manual-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="manual-modal-titulo"
+  (click)="onCerrar()"
+>
+  <div class="manual-modal" (click)="$event.stopPropagation()">
+
+    <header class="manual-modal__header">
+      <div>
+        <span class="manual-modal__eyebrow">COLECCIÓN PERSONAL / REGISTRO MANUAL</span>
+        <h2 id="manual-modal-titulo">Agregar libro<em>.</em></h2>
+      </div>
+
+      <button
+        type="button"
+        (click)="onCerrar()"
+        aria-label="Cerrar"
+        class="manual-modal__close"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+
+    <form class="manual-modal__form" (submit)="onSubmit($event)" novalidate>
+
+      <!-- PORTADA -->
+      <div class="manual-modal__cover-row">
+        <div class="manual-modal__cover-preview">
+          @if (portadaDataUrl(); as preview) {
+            <img [src]="preview" alt="Vista previa de portada" />
+          } @else {
+            <span>Sin portada</span>
+          }
+        </div>
+
+        <div class="manual-modal__cover-controls">
+          <span class="manual-modal__label">PORTADA (OPCIONAL)</span>
+          <p class="manual-modal__hint">
+            Sacá una foto o elegí una imagen de tu galería.
+          </p>
+
+          <div class="manual-modal__cover-actions">
+            <label class="manual-modal__upload-btn">
+              <input
+                type="file"
+                accept="image/*"
+                (change)="onArchivoPortada($event)"
+                [disabled]="procesandoImagen() || guardando()"
+              />
+              <span>{{ procesandoImagen() ? 'Procesando...' : (portadaDataUrl() ? 'Cambiar portada' : 'Cargar portada') }}</span>
+            </label>
+
+            @if (portadaDataUrl()) {
+              <button
+                type="button"
+                class="manual-modal__remove-cover"
+                (click)="quitarPortada()"
+                [disabled]="guardando()"
+              >
+                Quitar
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- TÍTULO -->
+      <div class="manual-modal__field">
+        <label for="mb-titulo" class="manual-modal__label">TÍTULO *</label>
+        <input
+          id="mb-titulo"
+          type="text"
+          required
+          maxlength="300"
+          [value]="titulo()"
+          (input)="titulo.set($any($event.target).value)"
+          placeholder="Ej. Ficciones"
+        />
+      </div>
+
+      <!-- AUTOR Y EDITORIAL -->
+      <div class="manual-modal__grid">
+        <div class="manual-modal__field">
+          <label for="mb-autor" class="manual-modal__label">AUTOR / ES</label>
+          <input
+            id="mb-autor"
+            type="text"
+            maxlength="300"
+            [value]="autor()"
+            (input)="autor.set($any($event.target).value)"
+            placeholder="Separados por coma si hay más de uno"
+          />
+        </div>
+
+        <div class="manual-modal__field">
+          <label for="mb-editorial" class="manual-modal__label">EDITORIAL</label>
+          <input
+            id="mb-editorial"
+            type="text"
+            maxlength="150"
+            [value]="editorial()"
+            (input)="editorial.set($any($event.target).value)"
+            placeholder="Ej. Sudamericana"
+          />
+        </div>
+      </div>
+
+      <!-- PÁGINAS, PRÓLOGO Y ESTADO -->
+      <div class="manual-modal__grid">
+        <div class="manual-modal__field">
+          <label for="mb-paginas" class="manual-modal__label">CANTIDAD DE PÁGINAS</label>
+          <input
+            id="mb-paginas"
+            type="number"
+            min="1"
+            max="100000"
+            inputmode="numeric"
+            [value]="cantidadPaginas()"
+            (input)="cantidadPaginas.set($any($event.target).value)"
+            placeholder="Ej. 240"
+          />
+        </div>
+
+        <div class="manual-modal__field">
+          <label for="mb-estado" class="manual-modal__label">ESTADO DE LECTURA</label>
+          <select
+            id="mb-estado"
+            [value]="estado()"
+            (change)="estado.set($any($event.target).value)"
+          >
+            <option value="quiero_leer">Quiero leer</option>
+            <option value="leyendo">Leyendo</option>
+            <option value="leido">Leído</option>
+            <option value="abandonado">Abandonado</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- AUTOR DE PRÓLOGO -->
+      <div class="manual-modal__field">
+        <label for="mb-prologo" class="manual-modal__label">AUTOR DE PRÓLOGO (SI CORRESPONDE)</label>
+        <input
+          id="mb-prologo"
+          type="text"
+          maxlength="150"
+          [value]="autorPrologo()"
+          (input)="autorPrologo.set($any($event.target).value)"
+          placeholder="Opcional"
+        />
+      </div>
+
+      <!-- SINOPSIS -->
+      <div class="manual-modal__field">
+        <label for="mb-sinopsis" class="manual-modal__label">SINOPSIS</label>
+        <textarea
+          id="mb-sinopsis"
+          rows="3"
+          maxlength="5000"
+          [value]="sinopsis()"
+          (input)="sinopsis.set($any($event.target).value)"
+          placeholder="Breve resumen del libro..."
+        ></textarea>
+      </div>
+
+      @if (error()) {
+        <p class="manual-modal__error" role="alert">{{ error() }}</p>
+      }
+
+      <footer class="manual-modal__actions">
+        <button
+          type="button"
+          class="manual-modal__cancel"
+          (click)="onCerrar()"
+          [disabled]="guardando()"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="manual-modal__submit"
+          [disabled]="guardando() || procesandoImagen()"
+        >
+          {{ guardando() ? 'Guardando...' : 'Guardar libro' }}
+        </button>
+      </footer>
+
+    </form>
+
+  </div>
