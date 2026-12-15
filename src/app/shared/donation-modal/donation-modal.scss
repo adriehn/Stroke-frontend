@@ -239,6 +239,7 @@
 
 .donation-modal__input-wrap:focus-within {
   border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .donation-modal__currency {
@@ -432,8 +433,7 @@
   }
 }
 
-.donation-modal button:focus-visible,
-.donation-modal input:focus-visible {
+.donation-modal button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }

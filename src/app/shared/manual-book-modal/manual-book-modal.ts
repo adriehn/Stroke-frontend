@@ -1,6 +1,7 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    computed,
     DestroyRef,
     inject,
     output,
@@ -9,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstadoLectura, LibroBiblioteca } from '../../core/models/libro.model';
 import { BibliotecaApiService } from '../../core/services/biblioteca-api.service';
+import { GENEROS_DISPONIBLES } from '../../core/utils/genero.mapper';
 
 @Component({
     selector: 'app-manual-book-modal',
@@ -33,12 +35,51 @@ export class ManualBookModal {
     protected readonly autorPrologo = signal('');
     protected readonly sinopsis = signal('');
     protected readonly estado = signal<EstadoLectura>('quiero_leer');
-    protected readonly generos = signal('');
     protected readonly portadaDataUrl = signal<string | null>(null);
     protected readonly procesandoImagen = signal(false);
     protected readonly guardando = signal(false);
     protected readonly error = signal<string | null>(null);
+    protected readonly busquedaGenero = signal('');
+    protected readonly generosSeleccionados = signal<string[]>([]);
+    protected readonly dropdownGeneroAbierto = signal(false);
 
+    protected readonly generosFiltrados = computed(() => {
+        const q = this.busquedaGenero()
+            .trim()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+
+        const elegidos = new Set(this.generosSeleccionados());
+
+        return GENEROS_DISPONIBLES.filter(g => {
+            if (elegidos.has(g)) return false;
+            if (!q) return true;
+
+            const normalizado = g
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+
+            return normalizado.includes(q);
+        });
+    });
+
+    protected onInputGenero(valor: string): void {
+        this.busquedaGenero.set(valor);
+        this.dropdownGeneroAbierto.set(true);
+    }
+
+    protected agregarGenero(genero: string): void {
+        if (this.generosSeleccionados().length >= 3) return;
+        this.generosSeleccionados.update(lista => [...lista, genero]);
+        this.busquedaGenero.set('');
+        this.dropdownGeneroAbierto.set(false);
+    }
+
+    protected quitarGenero(genero: string): void {
+        this.generosSeleccionados.update(lista => lista.filter(g => g !== genero));
+    }
     protected onCerrar(): void {
         if (this.guardando()) return;
         this.cerrar.emit();
@@ -87,10 +128,7 @@ export class ManualBookModal {
             .map(a => a.trim())
             .filter(Boolean);
 
-        const categorias = this.generos()
-            .split(',')
-            .map(g => g.trim())
-            .filter(Boolean);
+
 
         const paginasRaw = this.cantidadPaginas().trim();
         let paginas: number | null = null;
@@ -109,8 +147,8 @@ export class ManualBookModal {
         const payload: Record<string, unknown> = {
             titulo: tituloLimpio,
             autores,
-            categorias,
-            editorial: this.editorial().trim() || null,
+            categorias: this.generosSeleccionados(),
+             editorial: this.editorial().trim() || null,
             autor_prologo: this.autorPrologo().trim() || null,
             sinopsis: this.sinopsis().trim() || null,
             cantidad_paginas: paginas,

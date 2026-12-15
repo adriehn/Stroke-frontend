@@ -217,3 +217,6 @@ export function mapearGenerosLibro(categorias: string[] | null | undefined): str
   const especificos = unicos.filter(g => !GENEROS_PARAGUAS.has(g));
   return especificos.length > 0 ? especificos : unicos;
 }
+export const GENEROS_DISPONIBLES: readonly string[] = Array.from(
+  new Set(Object.values(MAPA_GENEROS))
+).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));

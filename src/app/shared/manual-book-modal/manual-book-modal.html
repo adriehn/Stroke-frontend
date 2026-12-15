@@ -1,6 +1,5 @@
-<div class="manual-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manual-modal-titulo"
-    (click)="onCerrar()">
-    <div class="manual-modal" (click)="$event.stopPropagation()">
+<div class="manual-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manual-modal-titulo">
+    <div class="manual-modal">
 
         <header class="manual-modal__header">
             <div>
@@ -97,9 +96,42 @@
             <!-- GÉNERO Y AUTOR DE PRÓLOGO -->
             <div class="manual-modal__grid">
                 <div class="manual-modal__field">
-                    <label for="mb-generos" class="manual-modal__label">GÉNERO / S</label>
-                    <input id="mb-generos" type="text" maxlength="200" [value]="generos()"
-                        (input)="generos.set($any($event.target).value)" placeholder="Ej. Ficción, Fantasía" />
+                    <label for="mb-generos" class="manual-modal__label">GÉNERO / S (MÁX. 3)</label>
+
+                    <div class="manual-modal__combobox">
+                        <input id="mb-generos" type="text" autocomplete="off" [value]="busquedaGenero()"
+                            [disabled]="generosSeleccionados().length >= 3" (focus)="dropdownGeneroAbierto.set(true)"
+                            (blur)="dropdownGeneroAbierto.set(false)" (input)="onInputGenero($any($event.target).value)"
+                            [placeholder]="generosSeleccionados().length >= 3 ? 'Máximo 3 géneros' : 'Escribí para buscar...'" />
+
+                        @if (dropdownGeneroAbierto() && generosSeleccionados().length < 3) { <ul
+                            class="manual-modal__dropdown" role="listbox">
+                            @for (genero of generosFiltrados(); track genero) {
+                            <li>
+                                <button type="button" class="manual-modal__option"
+                                    (mousedown)="$event.preventDefault(); agregarGenero(genero)">
+                                    {{ genero }}
+                                </button>
+                            </li>
+                            } @empty {
+                            <li class="manual-modal__no-match">Sin coincidencias</li>
+                            }
+                            </ul>
+                            }
+                    </div>
+
+                    @if (generosSeleccionados().length > 0) {
+                    <div class="manual-modal__chips">
+                        @for (genero of generosSeleccionados(); track genero) {
+                        <span class="manual-modal__chip">
+                            {{ genero }}
+                            <button type="button" (click)="quitarGenero(genero)" [attr.aria-label]="'Quitar ' + genero">
+                                ×
+                            </button>
+                        </span>
+                        }
+                    </div>
+                    }
                 </div>
 
                 <div class="manual-modal__field">
