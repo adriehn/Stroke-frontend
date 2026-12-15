@@ -1,14 +1,31 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
-import { Biblioteca } from './features/biblioteca/biblioteca';
 import { Home } from './features/home/home';
-import { LibroDetalle } from './features/libro-detalle/libro-detalle';
-import { Perfil } from './features/perfil/perfil';
 
 export const routes: Routes = [
   { path: '', component: Home },
-  { path: 'biblioteca', component: Biblioteca, canActivate: [authGuard] },
-  { path: 'biblioteca/:id', component: LibroDetalle, canActivate: [authGuard] },
-  { path: 'perfil', component: Perfil, canActivate: [authGuard] },
+  {
+    path: 'biblioteca',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/biblioteca/biblioteca').then(m => m.Biblioteca)
+  },
+  {
+    path: 'biblioteca/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/libro-detalle/libro-detalle').then(m => m.LibroDetalle)
+  },
+  {
+    path: 'perfil',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/perfil/perfil').then(m => m.Perfil)
+  },
+  {
+    path: 'compartido/:id',
+    loadComponent: () =>
+      import('./features/libro-compartido/libro-compartido').then(m => m.LibroCompartido)
+  },
   { path: '**', redirectTo: '' }
 ];

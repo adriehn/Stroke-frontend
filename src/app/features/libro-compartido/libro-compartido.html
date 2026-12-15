@@ -1,0 +1,175 @@
+<main class="compartido">
+
+  @if (cargando()) {
+    <section class="compartido__state" aria-label="Cargando ficha compartida">
+      <p>Cargando ficha de lectura...</p>
+    </section>
+
+  } @else if (noDisponible() || !libro()) {
+    <section class="compartido__state">
+      <span class="compartido__eyebrow">STROKE / FICHA PRIVADA O INEXISTENTE</span>
+      <h1>Esta lectura no está disponible<span>.</span></h1>
+      <p>
+        El enlace puede ser incorrecto o la persona que lo compartió volvió a marcar esta ficha como privada.
+      </p>
+      <a routerLink="/" class="compartido__cta">
+        Ir a Stroke
+        <span>→</span>
+      </a>
+    </section>
+
+  } @else {
+    @let item = libro()!;
+
+    <header class="compartido__header">
+      <span class="compartido__eyebrow">
+        STROKE / LECTURA COMPARTIDA
+        @if (item.lector_nombre) {
+          · POR {{ item.lector_nombre.toUpperCase() }}
+        }
+      </span>
+
+      <div class="compartido__hero">
+        <div class="compartido__cover">
+          <app-book-cover
+            [titulo]="item.titulo"
+            [autores]="item.autores"
+            [urlPortada]="item.url_portada"
+          />
+        </div>
+
+        <div class="compartido__meta">
+          <span class="compartido__status">{{ etiquetaEstado(item.estado) }}</span>
+
+          <h1>{{ item.titulo }}</h1>
+
+          <p class="compartido__authors">
+            {{ item.autores.join(', ') || 'Autor desconocido' }}
+          </p>
+
+          @if (generos().length > 0) {
+            <p class="compartido__genres">{{ generos().join(' · ') }}</p>
+          }
+
+          <div class="compartido__facts">
+            @if (item.puntaje != null) {
+              <div class="compartido__fact">
+                <span>Puntuación</span>
+                <strong>★ {{ item.puntaje }}/100</strong>
+              </div>
+            }
+
+            @if (item.fecha_inicio) {
+              <div class="compartido__fact">
+                <span>Inicio</span>
+                <strong>{{ item.fecha_inicio }}</strong>
+              </div>
+            }
+
+            @if (item.fecha_fin) {
+              <div class="compartido__fact">
+                <span>Finalización</span>
+                <strong>{{ item.fecha_fin }}</strong>
+              </div>
+            }
+
+            @if (porcentajeProgreso(); as pct) {
+              <div class="compartido__fact">
+                <span>Progreso</span>
+                <strong>{{ item.pagina_actual ?? 0 }}/{{ item.paginas_totales }} ({{ pct }}%)</strong>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- RESEÑA -->
+    <section class="compartido__section">
+      <h2>Reseña general</h2>
+
+      @if (item.resena?.trim()) {
+        <p class="compartido__review">{{ item.resena }}</p>
+      } @else {
+        <p class="compartido__empty">Sin reseña cargada.</p>
+      }
+    </section>
+
+  <!-- NOTAS POR CAPÍTULO -->
+    <section class="compartido__section">
+      <div class="compartido__section-head">
+        <h2>Notas por capítulo</h2>
+        <span>{{ notas().length }} {{ notas().length === 1 ? 'nota' : 'notas' }}</span>
+      </div>
+
+      @if (notas().length === 0) {
+        <p class="compartido__empty">No hay notas por capítulo cargadas para este libro.</p>
+      } @else {
+        <!-- SOLAPAS DE CAPÍTULOS -->
+        <div class="compartido__tabs" role="tablist" aria-label="Capítulos anotados">
+          @for (nota of notas(); track nota.id) {
+            <button
+              type="button"
+              role="tab"
+              class="compartido__tab"
+              [class.is-active]="notaActivaId() === nota.id"
+              [attr.aria-selected]="notaActivaId() === nota.id"
+              [title]="nota.titulo_capitulo || etiquetaSolapa(nota)"
+              (click)="seleccionarNota(nota.id)"
+            >
+              {{ etiquetaSolapa(nota) }}
+            </button>
+          }
+        </div>
+
+        <!-- PANEL DEL CAPÍTULO SELECCIONADO -->
+        @if (notaActiva(); as nota) {
+          <article class="compartido__note compartido__note--panel" role="tabpanel">
+            <header class="compartido__note-head">
+              <h3>
+                @if (nota.numero_capitulo != null) {
+                  Capítulo {{ nota.numero_capitulo }}
+                  @if (nota.titulo_capitulo) {
+                    — {{ nota.titulo_capitulo }}
+                  }
+                } @else {
+                  {{ nota.titulo_capitulo || 'Nota' }}
+                }
+              </h3>
+
+              <div class="compartido__note-meta">
+                @if (nota.pagina != null) {
+                  <span class="compartido__note-page">Pág. {{ nota.pagina }}</span>
+                }
+
+                <button
+                  type="button"
+                  class="compartido__note-close"
+                  (click)="notaActivaId.set(null)"
+                  aria-label="Cerrar capítulo"
+                >
+                  ×
+                </button>
+              </div>
+            </header>
+
+            @if (nota.cita_textual?.trim()) {
+              <blockquote class="compartido__quote">
+                «{{ nota.cita_textual }}»
+              </blockquote>
+            }
+
+            @if (nota.contenido?.trim()) {
+              <p class="compartido__note-body">{{ nota.contenido }}</p>
+            }
+          </article>
+        } @else {
+          <p class="compartido__pick-hint">
+            Tocá un capítulo para desplegar sus notas y citas.
+          </p>
+        }
+      }
+    </section>
+  }
+
+</main>

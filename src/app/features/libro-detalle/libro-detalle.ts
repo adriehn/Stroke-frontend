@@ -56,6 +56,7 @@ export class LibroDetalle implements OnInit {
 
   private readonly libroExcel = inject(LibroExcelService);
   protected readonly exportandoExcel = signal(false);
+  protected readonly actualizandoCompartir = signal(false);
 
   protected readonly generos = computed(() =>
     mapearGenerosLibro(this.libro()?.categorias)
@@ -256,4 +257,78 @@ export class LibroDetalle implements OnInit {
         error: () => this.toast.error('No se pudo generar el archivo Excel.')
       });
   }
+  protected compartirLibro(): void {
+    const actual = this.libro();
+    if (!actual || this.actualizandoCompartir()) return;
+
+    const url = `${window.location.origin}/compartido/${actual.id}`;
+
+    if (actual.es_publica) {
+      this.copiarEnlaceCompartido(url, actual.titulo);
+      return;
+    }
+
+    this.actualizandoCompartir.set(true);
+    this.bibliotecaApi
+      .editar(actual.id, { es_publica: true })
+      .pipe(
+        finalize(() => this.actualizandoCompartir.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: actualizado => {
+          this.libro.update(prev => (prev ? { ...prev, es_publica: actualizado.es_publica } : prev));
+          this.copiarEnlaceCompartido(url, actual.titulo);
+        },
+        error: () => {
+          this.toast.error('No se pudo habilitar el enlace compartido.');
+        }
+      });
+  }
+
+  protected dejarDeCompartir(): void {
+    const actual = this.libro();
+    if (!actual || !actual.es_publica || this.actualizandoCompartir()) return;
+
+    this.actualizandoCompartir.set(true);
+    this.bibliotecaApi
+      .editar(actual.id, { es_publica: false })
+      .pipe(
+        finalize(() => this.actualizandoCompartir.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: () => {
+          this.libro.update(prev => (prev ? { ...prev, es_publica: false } : prev));
+          this.toast.exito('La ficha volvió a ser privada.');
+        },
+        error: () => {
+          this.toast.error('No se pudo cambiar la privacidad.');
+        }
+      });
+  }
+
+  private async copiarEnlaceCompartido(url: string, titulo: string): Promise<void> {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${titulo} — Stroke`,
+          text: `Mirá mi reseña y notas de "${titulo}" en Stroke`,
+          url
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      this.toast.exito('Enlace copiado. Cualquiera con este link puede ver tu ficha.');
+    } catch {
+      this.toast.exito(`Enlace público activo: ${url}`);
+    }
+  }
+
+
 }

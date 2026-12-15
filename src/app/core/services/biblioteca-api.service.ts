@@ -11,6 +11,11 @@ import {
   NotaCapituloPayload
 } from '../models/libro.model';
 
+export interface LibroPublicoResponse {
+  libro: LibroBiblioteca & { lector_nombre?: string | null };
+  notas: NotaCapitulo[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class BibliotecaApiService {
   private readonly http = inject(HttpClient);
@@ -51,5 +56,11 @@ export class BibliotecaApiService {
 
   eliminarNota(libroUsuarioId: string, notaId: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${libroUsuarioId}/notas/${notaId}`);
+  }
+  
+  obtenerPublico(id: string): Observable<LibroPublicoResponse> {
+    return this.http.get<LibroPublicoResponse>(
+      `${environment.apiUrl}/biblioteca/publico/${encodeURIComponent(id)}`
+    );
   }
 }

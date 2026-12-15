@@ -72,6 +72,97 @@ excel
   cursor: not-allowed;
 }
 
+
+
+.detalle__topbar-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.detalle__share-btn,
+.detalle__unshare-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  min-height: 36px;
+  padding: 0 13px;
+
+  border-radius: 0;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background-color .18s ease,
+    border-color .18s ease,
+    color .18s ease,
+    opacity .18s ease;
+}
+
+.detalle__share-btn {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+.detalle__share-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.detalle__share-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-contrast, #ffffff);
+}
+
+.detalle__share-btn--active {
+  background: var(--accent);
+  color: var(--accent-contrast, #ffffff);
+}
+
+.detalle__share-btn--active:hover:not(:disabled) {
+  opacity: .85;
+}
+
+.detalle__unshare-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.detalle__unshare-btn:hover:not(:disabled) {
+  border-color: #b65c52;
+  color: #b65c52;
+  background: rgba(182, 92, 82, .08);
+}
+
+.detalle__share-btn:disabled,
+.detalle__unshare-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .detalle__topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .detalle__topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
 /* ==========================================
    CABECERA DEL LIBRO
 ========================================== */
