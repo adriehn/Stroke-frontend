@@ -33,7 +33,7 @@ export class ManualBookModal {
     protected readonly autorPrologo = signal('');
     protected readonly sinopsis = signal('');
     protected readonly estado = signal<EstadoLectura>('quiero_leer');
-
+    protected readonly generos = signal('');
     protected readonly portadaDataUrl = signal<string | null>(null);
     protected readonly procesandoImagen = signal(false);
     protected readonly guardando = signal(false);
@@ -87,6 +87,11 @@ export class ManualBookModal {
             .map(a => a.trim())
             .filter(Boolean);
 
+        const categorias = this.generos()
+            .split(',')
+            .map(g => g.trim())
+            .filter(Boolean);
+
         const paginasRaw = this.cantidadPaginas().trim();
         let paginas: number | null = null;
         if (paginasRaw) {
@@ -104,13 +109,13 @@ export class ManualBookModal {
         const payload: Record<string, unknown> = {
             titulo: tituloLimpio,
             autores,
+            categorias,
             editorial: this.editorial().trim() || null,
             autor_prologo: this.autorPrologo().trim() || null,
             sinopsis: this.sinopsis().trim() || null,
             cantidad_paginas: paginas,
             paginas_totales: paginas,
             url_portada: this.portadaDataUrl(),
-            categorias: [],
             estado: this.estado(),
             es_publica: false
         };
