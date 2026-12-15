@@ -14,6 +14,7 @@ import { Navbar } from './shared/navbar/navbar';
 import { Title } from '@angular/platform-browser';
 import { Toast } from './shared/toast/toast';
 import { Atmosfera } from './shared/atmosfera/atmosfera';
+import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 
 @Component({
   selector: 'app-root',
@@ -31,6 +32,7 @@ export class App implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
+  private readonly swUpdate = inject(SwUpdate);
   protected readonly mostrarLogin = signal(false);
 
   constructor() {
@@ -54,6 +56,19 @@ export class App implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.swUpdate.isEnabled) {
+      this.swUpdate.versionUpdates
+        .pipe(
+          filter((evt): evt is VersionReadyEvent => evt.type === 'VERSION_READY'),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe(() => {
+          window.location.reload();
+        });
+
+      // Fuerza a chequear si hay un deploy nuevo apenas abre la app
+      this.swUpdate.checkForUpdate().catch(() => { });
+    }
     this.theme.aplicarTema(this.theme.temaActual());
 
     const volvioDeDonacion = this.procesarRetornoDonacion();
