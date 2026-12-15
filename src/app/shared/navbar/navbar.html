@@ -31,13 +31,15 @@
     <!-- ACCIONES DE USUARIO -->
     <div class="navbar__actions">
 
-      @if (auth.autenticado()) {
+      <button type="button" (click)="donacionesApi.abrirModal()" class="navbar__donate" title="Apoyar el proyecto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7 5.2 5.2 0 0 1 9 4.7c-2 4.5-9 9-9 9Z" />
+        </svg>
+        <span>Donar</span>
+      </button>
 
-      <a routerLink="/perfil" class="navbar__user" title="Ir a mi perfil">
-        <span class="navbar__user-name">
-          {{ auth.user()?.name }}
-        </span>
-      </a>
+      @if (auth.autenticado()) {
 
       <button type="button" (click)="salir()" class="navbar__logout">
         Salir

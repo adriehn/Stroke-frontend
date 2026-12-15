@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, output, compute
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { DonacionesApiService } from '../../core/services/donaciones-api.service';
 import { ThemeService } from '../../core/services/theme.service';
+
 @Component({
   selector: 'app-navbar',
   imports: [RouterLink, RouterLinkActive],
@@ -12,6 +14,7 @@ import { ThemeService } from '../../core/services/theme.service';
 })
 export class Navbar {
   protected readonly auth = inject(AuthService);
+  protected readonly donacionesApi = inject(DonacionesApiService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly themeService = inject(ThemeService);
@@ -26,6 +29,7 @@ export class Navbar {
         this.router.navigateByUrl('/');
       });
   }
+
   protected readonly logoActual = computed(() => {
     const tema = this.themeService.temaActual();
 
